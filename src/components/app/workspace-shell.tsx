@@ -9,6 +9,7 @@ import {
 } from '@/domain/formatters';
 import { buildSummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
+import { ChartsScreen } from './charts-screen';
 
 type WorkspaceShellProps = {
   lastExportedAt?: string;
@@ -27,6 +28,7 @@ export function WorkspaceShell({
   onStateChange,
   state,
 }: WorkspaceShellProps) {
+  const [activeView, setActiveView] = useState<'summary' | 'charts'>('summary');
   const [valuesHidden, setValuesHidden] = useState(false);
   const summary = buildSummaryData(state);
   const categoryNames = new Map(
@@ -63,10 +65,20 @@ export function WorkspaceShell({
           <span>Cycle12 Finance Web</span>
         </div>
         <nav aria-label="Navegação principal" className="workspace-nav">
-          <a aria-current="page" href="#resumo">
+          <button
+            aria-current={activeView === 'summary' ? 'page' : undefined}
+            onClick={() => setActiveView('summary')}
+            type="button"
+          >
             Resumo
-          </a>
-          <span aria-disabled="true">Gráficos</span>
+          </button>
+          <button
+            aria-current={activeView === 'charts' ? 'page' : undefined}
+            onClick={() => setActiveView('charts')}
+            type="button"
+          >
+            Gráficos
+          </button>
           <span aria-disabled="true">Planejar</span>
           <span aria-disabled="true">Cadastros</span>
           <span aria-disabled="true">Ajustes</span>
@@ -93,144 +105,151 @@ export function WorkspaceShell({
             </button>
           </div>
         </header>
-        <div className="workspace-main" id="resumo">
-          <div className="summary-heading">
-            <h1>Resumo</h1>
-            <p>
-              {formatMonthLabel(summary.currentMonth.year, summary.currentMonth.month)}
-            </p>
-          </div>
-          <dl className="summary-kpis">
-            <div>
-              <dt>Saldo do mês</dt>
-              <dd className={summary.balance < 0 ? 'negative' : 'positive'}>
-                {formatCurrency(summary.balance)}
-              </dd>
-              <small>
-                Receitas {formatCurrency(summary.availableIncome)} · Despesas{' '}
-                {formatCurrency(summary.totalExpenses)}
-              </small>
-            </div>
-            <div>
-              <dt>Comprometimento</dt>
-              <dd>
-                {summary.commitment === null
-                  ? '—'
-                  : percentageFormatter.format(summary.commitment)}
-              </dd>
-              <small>Despesas em relação às receitas</small>
-            </div>
-            <div>
-              <dt>Pago</dt>
-              <dd className="positive">
-                {formatCurrency(summary.paymentSummary.totalPaid)}
-              </dd>
-              <small>
-                {summary.accounts.filter((account) => account.isPaid).length} de{' '}
-                {summary.accounts.length} contas
-              </small>
-            </div>
-            <div>
-              <dt>Pendente</dt>
-              <dd className="negative">
-                {formatCurrency(summary.paymentSummary.totalPending)}
-              </dd>
-              <small>
-                {summary.accounts.filter((account) => !account.isPaid).length} de{' '}
-                {summary.accounts.length} contas
-              </small>
-            </div>
-          </dl>
-          <div className="summary-charts">
-            <section aria-labelledby="projection-title" className="summary-panel">
-              <h2 id="projection-title">Projeção dos próximos meses</h2>
-              <ul className="projection-chart">
-                {summary.expenseData.map((month) => (
-                  <li key={month.key}>
-                    <span>{month.label}</span>
-                    <strong>{formatCurrency(month.value)}</strong>
-                    <i
-                      style={{
-                        height: `${Math.max((month.value / maximumExpense) * 100, 3)}%`,
-                      }}
-                    />
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section aria-labelledby="categories-title" className="summary-panel">
-              <h2 id="categories-title">Gastos por categoria</h2>
-              <ul className="category-chart">
-                {summary.categoryData.length === 0 ? (
-                  <li>Nenhum gasto planejado neste mês.</li>
-                ) : (
-                  summary.categoryData.map((category) => (
-                    <li key={category.categoryId}>
-                      <span>{category.label}</span>
-                      <i>
-                        <b
-                          style={{
-                            background: category.color,
-                            width: `${(category.value / maximumCategory) * 100}%`,
-                          }}
-                        />
-                      </i>
-                      <strong>{formatCurrency(category.value)}</strong>
-                    </li>
-                  ))
+        {activeView === 'charts' ? (
+          <ChartsScreen state={state} valuesHidden={valuesHidden} />
+        ) : (
+          <div className="workspace-main" id="resumo">
+            <div className="summary-heading">
+              <h1>Resumo</h1>
+              <p>
+                {formatMonthLabel(
+                  summary.currentMonth.year,
+                  summary.currentMonth.month,
                 )}
-              </ul>
+              </p>
+            </div>
+            <dl className="summary-kpis">
+              <div>
+                <dt>Saldo do mês</dt>
+                <dd className={summary.balance < 0 ? 'negative' : 'positive'}>
+                  {formatCurrency(summary.balance)}
+                </dd>
+                <small>
+                  Receitas {formatCurrency(summary.availableIncome)} · Despesas{' '}
+                  {formatCurrency(summary.totalExpenses)}
+                </small>
+              </div>
+              <div>
+                <dt>Comprometimento</dt>
+                <dd>
+                  {summary.commitment === null
+                    ? '—'
+                    : percentageFormatter.format(summary.commitment)}
+                </dd>
+                <small>Despesas em relação às receitas</small>
+              </div>
+              <div>
+                <dt>Pago</dt>
+                <dd className="positive">
+                  {formatCurrency(summary.paymentSummary.totalPaid)}
+                </dd>
+                <small>
+                  {summary.accounts.filter((account) => account.isPaid).length} de{' '}
+                  {summary.accounts.length} contas
+                </small>
+              </div>
+              <div>
+                <dt>Pendente</dt>
+                <dd className="negative">
+                  {formatCurrency(summary.paymentSummary.totalPending)}
+                </dd>
+                <small>
+                  {summary.accounts.filter((account) => !account.isPaid).length} de{' '}
+                  {summary.accounts.length} contas
+                </small>
+              </div>
+            </dl>
+            <div className="summary-charts">
+              <section aria-labelledby="projection-title" className="summary-panel">
+                <h2 id="projection-title">Projeção dos próximos meses</h2>
+                <ul className="projection-chart">
+                  {summary.expenseData.map((month) => (
+                    <li key={month.key}>
+                      <span>{month.label}</span>
+                      <strong>{formatCurrency(month.value)}</strong>
+                      <i
+                        style={{
+                          height: `${Math.max((month.value / maximumExpense) * 100, 3)}%`,
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+              <section aria-labelledby="categories-title" className="summary-panel">
+                <h2 id="categories-title">Gastos por categoria</h2>
+                <ul className="category-chart">
+                  {summary.categoryData.length === 0 ? (
+                    <li>Nenhum gasto planejado neste mês.</li>
+                  ) : (
+                    summary.categoryData.map((category) => (
+                      <li key={category.categoryId}>
+                        <span>{category.label}</span>
+                        <i>
+                          <b
+                            style={{
+                              background: category.color,
+                              width: `${(category.value / maximumCategory) * 100}%`,
+                            }}
+                          />
+                        </i>
+                        <strong>{formatCurrency(category.value)}</strong>
+                      </li>
+                    ))
+                  )}
+                </ul>
+              </section>
+            </div>
+            <section
+              aria-labelledby="accounts-title"
+              className="summary-panel accounts-panel"
+            >
+              <div className="panel-heading">
+                <h2 id="accounts-title">Contas do mês</h2>
+                <span>{state.accountItems.length} contas</span>
+              </div>
+              <div className="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Descrição</th>
+                      <th scope="col">Categoria</th>
+                      <th scope="col">Vencimento</th>
+                      <th scope="col">Valor</th>
+                      <th scope="col">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {summary.accounts.map((account) => (
+                      <tr key={account.id}>
+                        <td>{account.name}</td>
+                        <td>
+                          {categoryNames.get(account.categoryId) ?? 'Sem categoria'}
+                        </td>
+                        <td>Dia {account.dueDay}</td>
+                        <td>{formatCurrency(account.amount)}</td>
+                        <td>
+                          <button
+                            aria-label={`${account.isPaid ? 'Marcar' : 'Marcar'} ${account.name} como ${account.isPaid ? 'pendente' : 'pago'}`}
+                            className={
+                              account.isPaid
+                                ? 'payment-status paid'
+                                : 'payment-status pending'
+                            }
+                            onClick={() => togglePayment(account.id)}
+                            type="button"
+                          >
+                            {account.isPaid ? 'Pago' : 'Pendente'}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           </div>
-          <section
-            aria-labelledby="accounts-title"
-            className="summary-panel accounts-panel"
-          >
-            <div className="panel-heading">
-              <h2 id="accounts-title">Contas do mês</h2>
-              <span>{state.accountItems.length} contas</span>
-            </div>
-            <div className="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Descrição</th>
-                    <th scope="col">Categoria</th>
-                    <th scope="col">Vencimento</th>
-                    <th scope="col">Valor</th>
-                    <th scope="col">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {summary.accounts.map((account) => (
-                    <tr key={account.id}>
-                      <td>{account.name}</td>
-                      <td>
-                        {categoryNames.get(account.categoryId) ?? 'Sem categoria'}
-                      </td>
-                      <td>Dia {account.dueDay}</td>
-                      <td>{formatCurrency(account.amount)}</td>
-                      <td>
-                        <button
-                          aria-label={`${account.isPaid ? 'Marcar' : 'Marcar'} ${account.name} como ${account.isPaid ? 'pendente' : 'pago'}`}
-                          className={
-                            account.isPaid
-                              ? 'payment-status paid'
-                              : 'payment-status pending'
-                          }
-                          onClick={() => togglePayment(account.id)}
-                          type="button"
-                        >
-                          {account.isPaid ? 'Pago' : 'Pendente'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
+        )}
       </section>
     </main>
   );

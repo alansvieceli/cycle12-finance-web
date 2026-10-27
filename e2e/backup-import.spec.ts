@@ -80,6 +80,19 @@ test('masks values for the current browser session', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Mostrar valores' })).toBeVisible();
 });
 
+test('opens charts from the primary navigation', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-graficos.c12f',
+  });
+
+  await page.getByRole('button', { name: 'Gráficos' }).click();
+  await expect(page.getByRole('heading', { name: 'Gráficos' })).toBeVisible();
+  await expect(page.getByText('Comprometimento mensal')).toBeVisible();
+});
+
 test('keeps local work until a replacement import is confirmed', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({

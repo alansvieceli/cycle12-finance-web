@@ -80,6 +80,7 @@ body {
 }
 
 .workspace-nav a,
+.workspace-nav button,
 .workspace-nav span {
   border-radius: 8px;
   color: #aab7c8;
@@ -87,7 +88,15 @@ body {
   text-decoration: none;
 }
 
-.workspace-nav a[aria-current="page"] {
+.workspace-nav button {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.workspace-nav button[aria-current="page"] {
   background: #2a2020;
   color: #ff8a3d;
 }
@@ -319,6 +328,32 @@ th {
   background: #7c2a34;
 }
 
+.charts-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 18px;
+}
+
+.chart-list ul {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+}
+
+.chart-list li {
+  border-bottom: 1px solid #2b3949;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 10px;
+}
+
+.empty-chart {
+  color: #aab7c8;
+}
+
 .import-dialog-backdrop {
   align-items: center;
   background: rgb(0 0 0 / 65%);
@@ -448,6 +483,7 @@ h1 {
   }
 
   .workspace-nav a,
+  .workspace-nav button,
   .workspace-nav span {
     font-size: 12px;
     padding: 8px;
@@ -455,7 +491,8 @@ h1 {
   }
 
   .summary-kpis,
-  .summary-charts {
+  .summary-charts,
+  .charts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -481,7 +518,8 @@ h1 {
   }
 
   .summary-kpis,
-  .summary-charts {
+  .summary-charts,
+  .charts-grid {
     grid-template-columns: 1fr;
   }
 }
