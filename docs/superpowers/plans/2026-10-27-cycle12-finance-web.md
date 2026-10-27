@@ -116,23 +116,23 @@ git commit -m "build: scaffold cycle12 finance web"
   `calculateMonthlyTotalExpenses`, `calculatePaymentSummary`, `advanceWindow`,
   `calculateSubscriptionsMonthlyTotal`, and Brazilian currency/month formatters.
 
-- [ ] **Step 1: Write failing synthetic-state conformance tests**
+- [x] **Step 1: Write failing synthetic-state conformance tests**
 
 Cover totals, available income, commitment, paid/pending values, subscription
 exclusion, category ordering, and formatting.
 
-- [ ] **Step 2: Port the mobile types, pure helpers, and calculations**
+- [x] **Step 2: Port the mobile types, pure helpers, and calculations**
 
 Port behavior from the mobile `types/finance.ts`, calculation, formatting,
 sorting, subscription, chart-data, and window-advance modules without importing
 React Native code.
 
-- [ ] **Step 3: Write failing window-advance tests, then implement it**
+- [x] **Step 3: Write failing window-advance tests, then implement it**
 
 Cover fixed/zero/installment propagation, invalid end date, clearing current
 extra balance and outgoing statuses, and twelve-entry history truncation.
 
-- [ ] **Step 4: Verify domain tests/coverage and commit**
+- [x] **Step 4: Verify domain tests/coverage and commit**
 
 Run: `npm run test -- src/domain && npm run test:coverage`
 

@@ -22,6 +22,10 @@ configuration. Its initial config must match the Next.js entry points and
 exclude test setup/fixtures only when they are intentionally discovered by the
 test runner.
 
+The pure modules under `src/domain/` are public application contracts: backup,
+storage, and UI layers consume different portions as they are introduced, so
+they are declared Knip entry points rather than ignored as unused files.
+
 Run both `npm run knip` and `npm run knip:production` before closing a spec.
 Every ignored Knip finding needs a documented, specific reason; do not mute
 the entire category.
