@@ -29,7 +29,7 @@ mobile `4.0.42`. O teste confirma também a preservação da cor de categoria.
 Todos passaram nesta validação:
 
 - `npm run check`: Biome, TypeScript, 54 testes unitários, Knip, Knip de
-  produção e 29 testes Playwright.
+  produção e 30 testes Playwright.
 - Cobertura global: 89,06% statements, 80,46% branches, 94,60% functions e
   92,02% lines. O domínio ficou acima de 80% em todas as métricas.
 - `npm run dup`: 1,12% de tokens duplicados, abaixo do limite de 5%.
