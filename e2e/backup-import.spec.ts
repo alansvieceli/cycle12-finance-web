@@ -185,7 +185,9 @@ test('creates registrations and persists them after reload', async ({ page }) =>
     name: 'backup-cadastros.c12f',
   });
   await page.getByRole('button', { name: 'Cadastros' }).click();
-  await page.getByLabel('Nome da categoria').fill('Lazer');
+  await page
+    .getByRole('textbox', { exact: true, name: 'Nome da categoria' })
+    .fill('Lazer');
   await page.getByRole('button', { name: 'Adicionar categoria' }).click();
   await expect(page.getByRole('button', { name: 'Excluir Lazer' })).toBeVisible();
   await page.reload();
