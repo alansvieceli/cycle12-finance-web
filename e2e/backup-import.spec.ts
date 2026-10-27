@@ -22,9 +22,7 @@ test('opens the workspace after a valid backup upload', async ({ page }) => {
   });
 
   await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
-  await expect(
-    page.getByText('Backup importado: 1 categorias e 1 contas.'),
-  ).toBeVisible();
+  await expect(page.getByText('Saldo do mês')).toBeVisible();
   await expect(
     page.getByRole('navigation', { name: 'Navegação principal' }),
   ).toBeVisible();
@@ -43,6 +41,30 @@ test('restores the imported workspace after a browser reload', async ({ page }) 
   await page.reload();
 
   await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+});
+
+test('updates a current-month payment and persists the Summary state', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-pagamentos.c12f',
+  });
+
+  await expect(page.getByText('Saldo do mês')).toBeVisible();
+  const rent = page.getByRole('row', { name: /Aluguel/ });
+  await expect(rent.getByText('Pendente')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Marcar Aluguel como pago' }).click();
+  await expect(rent.getByText('Pago')).toBeVisible();
+  await expect(page.getByText('Alterações não exportadas')).toBeVisible();
+
+  await page.reload();
+  await expect(
+    page.getByRole('row', { name: /Aluguel/ }).getByText('Pago'),
+  ).toBeVisible();
 });
 
 test('downloads a new compatible backup from the workspace', async ({ page }) => {
@@ -125,7 +147,9 @@ function createValidBackup(): string {
       categories: [
         { id: 'moradia', name: 'Moradia', propagation: 'zero', sortOrder: 0 },
       ],
-      monthlyValues: [],
+      monthlyValues: [
+        { accountItemId: 'aluguel', amount: 1200, month: 10, year: 2026 },
+      ],
       paymentStatuses: [],
       settings: {
         commitmentDangerThreshold: 90,

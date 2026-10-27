@@ -188,6 +188,18 @@ export function isAccountItemReviewed(
   return findMonthlyStatus(statuses, accountItemId, month)?.isReviewed ?? false;
 }
 
+export function toggleAccountPayment(
+  statuses: MonthlyPaymentStatus[],
+  accountItemId: string,
+  month: Pick<ProjectionMonth, 'month' | 'year'>,
+) {
+  const existing = findMonthlyStatus(statuses, accountItemId, month);
+  if (!existing) return [...statuses, { accountItemId, isPaid: true, ...month }];
+  return statuses.map((status) =>
+    status === existing ? { ...status, isPaid: !status.isPaid } : status,
+  );
+}
+
 export function toggleAccountReview(
   statuses: MonthlyPaymentStatus[],
   accountItemId: string,

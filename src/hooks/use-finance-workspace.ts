@@ -49,6 +49,15 @@ export function useFinanceWorkspace() {
     setLastExportedAt(exportedAt);
   }
 
+  async function updateState(updater: (currentState: FinanceState) => FinanceState) {
+    if (!state) return;
+
+    const nextState = updater(state);
+    await saveWorkingCopy({ state: nextState, updatedAt: new Date().toISOString() });
+    setLastExportedAt(undefined);
+    setState(nextState);
+  }
+
   async function clearState() {
     await clearWorkingCopy();
     setLastExportedAt(undefined);
@@ -62,5 +71,6 @@ export function useFinanceWorkspace() {
     lastExportedAt,
     markExported,
     state,
+    updateState,
   };
 }

@@ -58,9 +58,7 @@ test('opens the workspace after a valid backup is selected', async () => {
   expect(
     await within(container).findByRole('heading', { name: 'Resumo' }),
   ).toBeInTheDocument();
-  expect(
-    within(container).getByText('Backup importado: 1 categorias e 1 contas.'),
-  ).toBeInTheDocument();
+  expect(within(container).getByText('Saldo do mês')).toBeInTheDocument();
 
   vi.unstubAllGlobals();
 });

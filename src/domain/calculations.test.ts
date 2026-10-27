@@ -12,6 +12,7 @@ import {
   getMonthlyValueAmount,
   isAccountItemPaid,
   isAccountItemReviewed,
+  toggleAccountPayment,
   toggleAccountReview,
 } from './calculations';
 import type { AccountItem, Category, FinanceSettings, MonthlyValue } from './types';
@@ -111,6 +112,35 @@ describe('finance calculations', () => {
       ),
     ).toEqual([
       { accountItemId: 'rent', isPaid: true, isReviewed: false, month: 6, year: 2026 },
+    ]);
+  });
+
+  test('toggles payment status while retaining the review flag', () => {
+    expect(toggleAccountPayment([], 'rent', { month: 6, year: 2026 })).toEqual([
+      { accountItemId: 'rent', isPaid: true, month: 6, year: 2026 },
+    ]);
+    expect(
+      toggleAccountPayment(
+        [
+          {
+            accountItemId: 'rent',
+            isPaid: false,
+            isReviewed: true,
+            month: 6,
+            year: 2026,
+          },
+        ],
+        'rent',
+        { month: 6, year: 2026 },
+      ),
+    ).toEqual([
+      {
+        accountItemId: 'rent',
+        isPaid: true,
+        isReviewed: true,
+        month: 6,
+        year: 2026,
+      },
     ]);
   });
 });

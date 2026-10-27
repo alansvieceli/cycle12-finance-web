@@ -15,6 +15,7 @@ export function WorkspaceBootstrap() {
     lastExportedAt,
     markExported,
     state: workspaceState,
+    updateState,
   } = useFinanceWorkspace();
 
   async function handleFileSelection(file: File | undefined) {
@@ -60,6 +61,7 @@ export function WorkspaceBootstrap() {
         lastExportedAt={lastExportedAt}
         onBackup={handleBackup}
         onImportAgain={clearState}
+        onStateChange={updateState}
         state={workspaceState}
       />
     );
