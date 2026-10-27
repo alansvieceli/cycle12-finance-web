@@ -88,20 +88,34 @@ type ChartListProps = {
 };
 
 function ChartList({ formatValue, points, title }: ChartListProps) {
+  const maximum = Math.max(...points.map((point) => Math.abs(point.value ?? 0)), 1);
+
   return (
     <section className="summary-panel chart-list">
       <h2>{title}</h2>
       {points.length === 0 ? (
         <p className="empty-chart">Sem dados para exibir.</p>
       ) : (
-        <ul>
-          {points.map((point) => (
-            <li key={point.label}>
-              <span>{point.label}</span>
-              <strong>{formatValue(point.value)}</strong>
-            </li>
-          ))}
-        </ul>
+        <div aria-label={`Gráfico de ${title}`} className="chart-bars" role="img">
+          <ul>
+            {points.map((point) => (
+              <li key={point.label}>
+                <span>{point.label}</span>
+                <i>
+                  <b
+                    className={
+                      point.value !== null && point.value < 0 ? 'negative-bar' : ''
+                    }
+                    style={{
+                      width: `${(Math.abs(point.value ?? 0) / maximum) * 100}%`,
+                    }}
+                  />
+                </i>
+                <strong>{formatValue(point.value)}</strong>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   );

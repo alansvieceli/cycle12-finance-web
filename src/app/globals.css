@@ -344,10 +344,32 @@ th {
 }
 
 .chart-list li {
+  align-items: center;
   border-bottom: 1px solid #2b3949;
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(72px, 1fr) 2fr auto;
   padding-bottom: 10px;
+}
+
+.chart-list li > i {
+  background: #243142;
+  border-radius: 999px;
+  display: block;
+  height: 14px;
+  overflow: hidden;
+}
+
+.chart-list li b {
+  background: linear-gradient(90deg, #4894f8, #7b61ff);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  min-width: 2px;
+}
+
+.chart-list li b.negative-bar {
+  background: linear-gradient(90deg, #ff6670, #d6334d);
 }
 
 .empty-chart {

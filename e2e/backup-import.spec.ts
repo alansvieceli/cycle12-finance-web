@@ -91,6 +91,9 @@ test('opens charts from the primary navigation', async ({ page }) => {
   await page.getByRole('button', { name: 'Gráficos' }).click();
   await expect(page.getByRole('heading', { name: 'Gráficos' })).toBeVisible();
   await expect(page.getByText('Comprometimento mensal')).toBeVisible();
+  await expect(
+    page.getByRole('img', { name: 'Gráfico de Comprometimento mensal' }),
+  ).toBeVisible();
 });
 
 test('edits a planned value and persists it in the Summary', async ({ page }) => {
