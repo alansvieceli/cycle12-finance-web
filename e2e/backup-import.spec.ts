@@ -93,6 +93,25 @@ test('opens charts from the primary navigation', async ({ page }) => {
   await expect(page.getByText('Comprometimento mensal')).toBeVisible();
 });
 
+test('edits a planned value and persists it in the Summary', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-planejamento.c12f',
+  });
+
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  const currentMonth = page.getByLabel('Valor de Out/2026');
+  await currentMonth.fill('1500,00');
+  await currentMonth.blur();
+
+  await page.getByRole('button', { name: 'Resumo' }).click();
+  await expect(page.getByText('R$ 3.500,00').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('R$ 3.500,00').first()).toBeVisible();
+});
+
 test('keeps local work until a replacement import is confirmed', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({

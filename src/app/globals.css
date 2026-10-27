@@ -354,6 +354,40 @@ th {
   color: #aab7c8;
 }
 
+.planning-panel > label {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+}
+
+.planning-panel select,
+.planning-grid input {
+  background: #0d1117;
+  border: 1px solid #2b3949;
+  border-radius: 6px;
+  color: #f4f7fb;
+  font: inherit;
+  padding: 9px;
+}
+
+.planning-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 24px;
+}
+
+.planning-grid label {
+  color: #aab7c8;
+  display: grid;
+  font-size: 13px;
+  gap: 6px;
+}
+
+.planning-grid small {
+  color: #aab7c8;
+}
+
 .import-dialog-backdrop {
   align-items: center;
   background: rgb(0 0 0 / 65%);
@@ -492,7 +526,8 @@ h1 {
 
   .summary-kpis,
   .summary-charts,
-  .charts-grid {
+  .charts-grid,
+  .planning-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -519,7 +554,8 @@ h1 {
 
   .summary-kpis,
   .summary-charts,
-  .charts-grid {
+  .charts-grid,
+  .planning-grid {
     grid-template-columns: 1fr;
   }
 }
