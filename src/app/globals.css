@@ -778,6 +778,7 @@ th {
 }
 
 .donut-legend {
+  max-width: 460px;
   display: grid;
   flex: 1 1 200px;
   gap: 8px;
