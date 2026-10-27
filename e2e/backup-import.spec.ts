@@ -149,6 +149,20 @@ test('updates finance settings and reflects salary in the Summary', async ({
   await expect(page.getByText('R$ 4.800,00').first()).toBeVisible();
 });
 
+test('resets browser data only after confirmation', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-reset.c12f',
+  });
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: 'Limpar dados deste navegador' }).click();
+  await expect(page.getByRole('dialog', { name: 'Limpar dados locais' })).toBeVisible();
+  await page.getByRole('button', { exact: true, name: 'Limpar dados' }).click();
+  await expect(page.getByRole('heading', { name: 'Importar backup' })).toBeVisible();
+});
+
 test('keeps local work until a replacement import is confirmed', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({

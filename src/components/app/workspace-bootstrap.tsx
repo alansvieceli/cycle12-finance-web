@@ -13,6 +13,7 @@ export function WorkspaceBootstrap() {
   const [isImporting, setIsImporting] = useState(false);
   const [pendingState, setPendingState] = useState<FinanceState>();
   const {
+    clearState,
     importState,
     lastExportedAt,
     markExported,
@@ -93,6 +94,7 @@ export function WorkspaceBootstrap() {
           lastExportedAt={lastExportedAt}
           onBackup={handleBackup}
           onImportAgain={openImportDialog}
+          onReset={clearState}
           onStateChange={updateState}
           state={workspaceState}
         />

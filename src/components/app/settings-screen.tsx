@@ -7,6 +7,7 @@ type SettingsScreenProps = {
   onStateChange: (
     updater: (currentState: FinanceState) => FinanceState,
   ) => Promise<void>;
+  onReset: () => Promise<void>;
   state: FinanceState;
 };
 
@@ -39,7 +40,8 @@ const fields: {
   { key: 'commitmentGoal', label: 'Meta de comprometimento', max: 100, min: 0 },
 ];
 
-export function SettingsScreen({ onStateChange, state }: SettingsScreenProps) {
+export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreenProps) {
+  const [isResetting, setIsResetting] = useState(false);
   const [values, setValues] = useState(() =>
     Object.fromEntries(
       fields.map((field) => [field.key, String(state.settings[field.key])]),
@@ -85,7 +87,34 @@ export function SettingsScreen({ onStateChange, state }: SettingsScreenProps) {
         <button onClick={save} type="button">
           Salvar ajustes
         </button>
+        <button onClick={() => setIsResetting(true)} type="button">
+          Limpar dados deste navegador
+        </button>
       </section>
+      {isResetting ? (
+        <div className="import-dialog-backdrop">
+          <section
+            aria-labelledby="reset-title"
+            aria-modal="true"
+            className="import-dialog"
+            role="dialog"
+          >
+            <h2 id="reset-title">Limpar dados locais</h2>
+            <p>
+              Isso remove somente a cópia deste navegador. Seu backup original não será
+              alterado.
+            </p>
+            <div className="dialog-actions">
+              <button onClick={() => setIsResetting(false)} type="button">
+                Cancelar
+              </button>
+              <button onClick={() => void onReset()} type="button">
+                Limpar dados
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -18,6 +18,7 @@ type WorkspaceShellProps = {
   lastExportedAt?: string;
   onBackup: () => void | Promise<void>;
   onImportAgain: () => void;
+  onReset: () => Promise<void>;
   onStateChange: (
     updater: (currentState: FinanceState) => FinanceState,
   ) => Promise<void>;
@@ -28,6 +29,7 @@ export function WorkspaceShell({
   lastExportedAt,
   onBackup,
   onImportAgain,
+  onReset,
   onStateChange,
   state,
 }: WorkspaceShellProps) {
@@ -139,7 +141,11 @@ export function WorkspaceShell({
         ) : activeView === 'registrations' ? (
           <RegistrationsScreen onStateChange={onStateChange} state={state} />
         ) : activeView === 'settings' ? (
-          <SettingsScreen onStateChange={onStateChange} state={state} />
+          <SettingsScreen
+            onReset={onReset}
+            onStateChange={onStateChange}
+            state={state}
+          />
         ) : (
           <div className="workspace-main" id="resumo">
             <div className="summary-heading">
