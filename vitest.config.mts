@@ -7,6 +7,7 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   test: {
+    include: ['src/**/*.test.{ts,tsx}'],
     coverage: {
       exclude: ['src/**/*.test.{ts,tsx}'],
       include: [

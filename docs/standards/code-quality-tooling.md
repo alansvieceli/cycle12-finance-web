@@ -32,8 +32,9 @@ the entire category.
 
 ## Validation commands
 
-Run `npm run check` for Biome, TypeScript, coverage, and both Knip modes. Run
-`npm run dup` and `npm run build` alongside it before closing a spec.
+Run `npm run check` for Biome, TypeScript, coverage, both Knip modes, and the
+Playwright E2E suite. Run `npm run dup` and `npm run build` alongside it before
+closing a spec.
 
 ## Git hooks
 

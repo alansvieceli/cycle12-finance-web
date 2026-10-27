@@ -1,0 +1,139 @@
+import { createHash } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+
+test('shows a keyboard-reachable backup file selector', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Importar backup' })).toBeVisible();
+
+  const fileInput = page.getByLabel('Selecionar arquivo .c12f');
+  await expect(fileInput).toHaveAttribute('accept', '.c12f');
+  await fileInput.focus();
+  await expect(fileInput).toBeFocused();
+});
+
+test('opens the workspace after a valid backup upload', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-valido.c12f',
+  });
+
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+  await expect(
+    page.getByText('Backup importado: 1 categorias e 1 contas.'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Navegação principal' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Fazer backup' })).toBeVisible();
+});
+
+test('restores the imported workspace after a browser reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-persistido.c12f',
+  });
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+
+  await page.reload();
+
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+});
+
+test('rejects a malformed backup without opening the workspace', async ({ page }) => {
+  await page.goto('/');
+
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from('não é JSON'),
+    mimeType: 'application/json',
+    name: 'invalido.c12f',
+  });
+
+  await expect(page.getByText('Arquivo de backup não é um JSON válido.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resumo' })).not.toBeVisible();
+});
+
+test('rejects a backup modified after its integrity hash', async ({ page }) => {
+  const alteredBackup = JSON.parse(createValidBackup()) as {
+    data: { settings: { monthlySalary: number } };
+  };
+  alteredBackup.data.settings.monthlySalary = 9999;
+
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(JSON.stringify(alteredBackup)),
+    mimeType: 'application/json',
+    name: 'adulterado.c12f',
+  });
+
+  await expect(
+    page.getByText('Arquivo de backup foi alterado ou está corrompido.'),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resumo' })).not.toBeVisible();
+});
+
+function createValidBackup(): string {
+  const payload = {
+    app: { name: 'Cycle12 Finance', storageVersion: 2 },
+    data: {
+      accountItems: [
+        {
+          categoryId: 'moradia',
+          dueDay: 5,
+          id: 'aluguel',
+          name: 'Aluguel',
+          sortOrder: 0,
+        },
+      ],
+      categories: [
+        { id: 'moradia', name: 'Moradia', propagation: 'zero', sortOrder: 0 },
+      ],
+      monthlyValues: [],
+      paymentStatuses: [],
+      settings: {
+        commitmentDangerThreshold: 90,
+        commitmentGoal: 70,
+        commitmentWarningThreshold: 70,
+        currentMonthExtraBalance: 0,
+        monthlySalary: 5000,
+        summaryVisibleMonthCount: 12,
+        windowStartMonth: 10,
+        windowStartYear: 2026,
+      },
+    },
+    exportedAt: '2026-10-27T00:00:00.000Z',
+    format: 'cycle12-finance-backup',
+    formatVersion: 1,
+  };
+
+  return JSON.stringify({
+    ...payload,
+    integrity: {
+      algorithm: 'SHA-256',
+      canonicalPayloadHash: createHash('sha256')
+        .update(canonicalStringify(payload))
+        .digest('hex'),
+    },
+  });
+}
+
+function canonicalStringify(value: unknown): string {
+  return JSON.stringify(sortCanonicalValue(value));
+}
+
+function sortCanonicalValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortCanonicalValue);
+  if (!value || typeof value !== 'object') return value;
+
+  return Object.keys(value)
+    .sort()
+    .reduce<Record<string, unknown>>((result, key) => {
+      result[key] = sortCanonicalValue((value as Record<string, unknown>)[key]);
+      return result;
+    }, {});
+}

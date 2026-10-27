@@ -13,15 +13,29 @@ body {
   margin: 0;
 }
 
-button {
+.file-picker {
   background: #ff8a3d;
   border: 0;
   border-radius: 10px;
   color: #24150e;
   cursor: pointer;
+  display: inline-block;
   font: inherit;
   font-weight: 700;
   padding: 12px 16px;
+}
+
+.file-picker:focus-within {
+  outline: 3px solid #f4f7fb;
+  outline-offset: 3px;
+}
+
+.file-picker-input {
+  height: 1px;
+  margin: -1px;
+  opacity: 0;
+  position: absolute;
+  width: 1px;
 }
 
 .import-page {
@@ -32,6 +46,67 @@ button {
   padding: 24px;
 }
 
+.workspace-page {
+  margin: 0 auto;
+  max-width: 960px;
+  min-height: 100vh;
+  padding: 56px 24px;
+}
+
+.workspace-app {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.workspace-sidebar {
+  border-right: 1px solid #2b3949;
+  padding: 24px 12px;
+}
+
+.workspace-brand {
+  align-items: center;
+  display: flex;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 12px;
+  padding: 0 12px 28px;
+  text-transform: uppercase;
+}
+
+.workspace-brand .brand-mark { margin: 0; }
+
+.workspace-nav { display: grid; gap: 6px; }
+
+.workspace-nav a,
+.workspace-nav span {
+  border-radius: 8px;
+  color: #aab7c8;
+  padding: 12px;
+  text-decoration: none;
+}
+
+.workspace-nav a[aria-current='page'] { background: #2a2020; color: #ff8a3d; }
+
+.workspace-content { min-width: 0; }
+
+.workspace-topbar {
+  align-items: center;
+  border-bottom: 1px solid #2b3949;
+  display: flex;
+  justify-content: flex-end;
+  min-height: 64px;
+  padding: 12px 28px;
+}
+
+.dirty-status { color: #ffb382; font-size: 13px; margin: 0 20px 0 0; }
+
+.workspace-actions { display: flex; gap: 10px; }
+
+.workspace-actions button:disabled { cursor: not-allowed; opacity: 0.55; }
+
+.workspace-main { margin: 0 auto; max-width: 1440px; padding: 40px; }
+
 .import-card {
   background: #171f2a;
   border: 1px solid #2b3949;
@@ -39,6 +114,13 @@ button {
   max-width: 460px;
   padding: 40px;
   text-align: center;
+}
+
+.workspace-card {
+  background: #171f2a;
+  border: 1px solid #2b3949;
+  border-radius: 18px;
+  padding: 40px;
 }
 
 .brand-mark {
@@ -82,4 +164,39 @@ h1 {
 .local-note {
   font-size: 13px;
   margin: 22px 0 0;
+}
+
+.selected-file,
+.import-feedback {
+  color: #f4f7fb;
+  font-size: 13px;
+  margin: 16px 0 0;
+}
+
+.import-feedback {
+  color: #ffb382;
+}
+
+.workspace-stats {
+  display: flex;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.workspace-stats div {
+  background: #0d1117;
+  border: 1px solid #2b3949;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.workspace-stats dt {
+  color: #aab7c8;
+  font-size: 13px;
+}
+
+.workspace-stats dd {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 6px 0 0;
 }

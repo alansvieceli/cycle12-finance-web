@@ -8,6 +8,8 @@ next-env.d.ts
 coverage/
 .superpowers/
 *.tsbuildinfo
+playwright-report/
+test-results/
 
 # Local-only data and secrets
 .env

@@ -36,6 +36,14 @@ The owner manually transfers data with app-compatible `.c12f` backup files.
 
 ## User experience
 
+### Approved desktop visual reference
+
+The desktop `Resumo` visual reference is
+`docs/designs/cycle12-finance-web-workspace-approved.png`. It establishes the
+dark desktop layout, persistent left navigation, backup actions in the top
+bar, KPI cards, projection, category distribution, and current-month account
+table. Those visible areas must use real finance state when implemented.
+
 ### Start and local working copy
 
 On the first visit, the user sees a focused import screen explaining that the

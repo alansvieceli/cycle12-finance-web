@@ -8,6 +8,12 @@ lembretes, bloqueio de acesso ou IA nesta versão. Os dados de trabalho ficam no
 navegador; exporte um backup ao terminar, pois limpar os dados do site pode
 removê-los.
 
+No estágio atual, a tela inicial lê e valida um arquivo `.c12f` escolhido
+contra o formato e a assinatura de integridade do app mobile. Ela mostra um
+resumo e abre a área `Resumo` na sessão atual, ou explica por que o arquivo
+foi rejeitado. A persistência da cópia de trabalho e a exportação ainda serão
+entregues nas próximas tarefas.
+
 ## Desenvolvimento
 
 ```bash
@@ -21,4 +27,8 @@ npm run dev
 npm run check
 npm run dup
 npm run build
+npm run test:e2e
 ```
+
+Na primeira execução E2E, instale o Chromium de teste com
+`npx playwright install chromium`.
