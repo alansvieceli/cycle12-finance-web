@@ -1,0 +1,19 @@
+# Dependencies and Next.js output
+node_modules/
+.next/
+out/
+
+# Test, tool, and local-agent output
+coverage/
+.superpowers/
+*.tsbuildinfo
+
+# Local-only data and secrets
+.env
+.env.*
+!.env.example
+*.c12f
+
+# Operating-system files
+.DS_Store
+Thumbs.db
