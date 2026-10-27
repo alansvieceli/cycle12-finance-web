@@ -82,6 +82,30 @@ test('adds current-month extra income from the Summary', async ({ page }) => {
   await expect(page.getByText('R$ 4.300,00').first()).toBeVisible();
 });
 
+test('shows imported finance history in the Summary', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(
+      createValidBackup(5000, [
+        {
+          accounts: [],
+          categories: [],
+          month: 9,
+          totalExpenses: 1500,
+          totalIncome: 4000,
+          year: 2026,
+        },
+      ]),
+    ),
+    mimeType: 'application/json',
+    name: 'backup-historico.c12f',
+  });
+
+  await expect(page.getByRole('heading', { name: 'Histórico' })).toBeVisible();
+  await expect(page.getByText('Set/2026')).toBeVisible();
+  await expect(page.getByText('R$ 2.500,00')).toBeVisible();
+});
+
 test('tracks paid and reviewed accounts in contextual payments', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
@@ -408,7 +432,7 @@ test('rejects a backup modified after its integrity hash', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Resumo' })).not.toBeVisible();
 });
 
-function createValidBackup(monthlySalary = 5000): string {
+function createValidBackup(monthlySalary = 5000, monthHistory: unknown[] = []): string {
   const payload = {
     app: { name: 'Cycle12 Finance', storageVersion: 2 },
     data: {
@@ -427,6 +451,7 @@ function createValidBackup(monthlySalary = 5000): string {
       monthlyValues: [
         { accountItemId: 'aluguel', amount: 1200, month: 10, year: 2026 },
       ],
+      monthHistory,
       paymentStatuses: [],
       settings: {
         commitmentDangerThreshold: 90,

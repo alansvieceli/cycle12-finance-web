@@ -245,6 +245,26 @@ export function WorkspaceShell({
                 </button>
               </div>
             </section>
+            <section aria-labelledby="history-title" className="summary-panel">
+              <h2 id="history-title">Histórico</h2>
+              {state.monthHistory.length === 0 ? (
+                <p className="empty-chart">Nenhum mês registrado ainda.</p>
+              ) : (
+                <ul className="category-chart">
+                  {state.monthHistory.map((entry) => (
+                    <li key={`${entry.year}-${entry.month}`}>
+                      <span>{formatMonthLabel(entry.year, entry.month)}</span>
+                      <i>
+                        <b style={{ background: '#6ea8ff', width: '100%' }} />
+                      </i>
+                      <strong>
+                        {formatCurrency(entry.totalIncome - entry.totalExpenses)}
+                      </strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
             <div className="summary-charts">
               <section aria-labelledby="projection-title" className="summary-panel">
                 <h2 id="projection-title">Projeção dos próximos meses</h2>
