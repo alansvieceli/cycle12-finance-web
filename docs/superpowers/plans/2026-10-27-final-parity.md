@@ -53,6 +53,6 @@
 
 **Files:** `src/domain/mobile-compatibility.test.ts`, `e2e/release-acceptance.spec.ts`, `docs/quality/backup-compatibility.md`, `README.md`.
 
-- [ ] Add synthetic conformance and one end-to-end release journey.
-- [ ] Run `npm run check && npm run dup && npm run build`.
-- [ ] Record the exact evidence and commit.
+- [x] Add synthetic conformance and one end-to-end release journey.
+- [x] Run `npm run check && npm run dup && npm run build`.
+- [x] Record the exact evidence and commit.

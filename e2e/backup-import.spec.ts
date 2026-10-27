@@ -449,7 +449,7 @@ test('keeps local work until a replacement import is confirmed', async ({ page }
   });
   await page.getByRole('button', { name: 'Substituir dados atuais' }).click();
 
-  await expect(page.getByText('R$ 4.800,00')).toBeVisible();
+  await expect(page.getByText('R$ 4.800,00').first()).toBeVisible();
 });
 
 test('downloads a new compatible backup from the workspace', async ({ page }) => {

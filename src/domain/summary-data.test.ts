@@ -87,3 +87,12 @@ test('derives salary allocation, goal status, and spending trend', () => {
     direction: 'estável',
   });
 });
+
+test('marks commitment close to the configured goal', () => {
+  const summary = buildSummaryData({
+    ...state,
+    settings: { ...state.settings, currentMonthExtraBalance: 0 },
+  });
+
+  expect(summary.goalStatus).toBe('quase na meta');
+});
