@@ -117,19 +117,33 @@ test('edits a planned value and persists it in the Summary', async ({ page }) =>
 
 test('applies a planning adjustment over installments', async ({ page }) => {
   await page.goto('/');
-  await page
-    .getByLabel('Selecionar arquivo .c12f')
-    .setInputFiles({
-      buffer: Buffer.from(createValidBackup()),
-      mimeType: 'application/json',
-      name: 'backup-ajuste.c12f',
-    });
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-ajuste.c12f',
+  });
   await page.getByRole('button', { name: 'Planejar' }).click();
   await page.getByLabel('Valor do ajuste').fill('100');
   await page.getByLabel('Parcelas').fill('2');
   await page.getByRole('button', { name: 'Adicionar ajuste' }).click();
   await expect(page.getByLabel('Valor de Out/2026')).toHaveValue('1.300,00');
   await expect(page.getByLabel('Valor de Nov/2026')).toHaveValue('100,00');
+});
+
+test('imports a pasted monthly value list', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByLabel('Selecionar arquivo .c12f')
+    .setInputFiles({
+      buffer: Buffer.from(createValidBackup()),
+      mimeType: 'application/json',
+      name: 'backup-lista.c12f',
+    });
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  await page.getByLabel('Lista de valores').fill('1500\n250');
+  await page.getByRole('button', { name: 'Importar lista' }).click();
+  await expect(page.getByLabel('Valor de Out/2026')).toHaveValue('1.500,00');
+  await expect(page.getByLabel('Valor de Nov/2026')).toHaveValue('250,00');
 });
 
 test('creates registrations and persists them after reload', async ({ page }) => {
