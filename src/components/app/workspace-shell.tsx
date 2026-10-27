@@ -11,6 +11,7 @@ import { buildSummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
 import { ChartsScreen } from './charts-screen';
 import { PlanningScreen } from './planning-screen';
+import { RegistrationsScreen } from './registrations-screen';
 
 type WorkspaceShellProps = {
   lastExportedAt?: string;
@@ -29,9 +30,9 @@ export function WorkspaceShell({
   onStateChange,
   state,
 }: WorkspaceShellProps) {
-  const [activeView, setActiveView] = useState<'summary' | 'charts' | 'planning'>(
-    'summary',
-  );
+  const [activeView, setActiveView] = useState<
+    'summary' | 'charts' | 'planning' | 'registrations'
+  >('summary');
   const [valuesHidden, setValuesHidden] = useState(false);
   const summary = buildSummaryData(state);
   const categoryNames = new Map(
@@ -89,7 +90,13 @@ export function WorkspaceShell({
           >
             Planejar
           </button>
-          <span aria-disabled="true">Cadastros</span>
+          <button
+            aria-current={activeView === 'registrations' ? 'page' : undefined}
+            onClick={() => setActiveView('registrations')}
+            type="button"
+          >
+            Cadastros
+          </button>
           <span aria-disabled="true">Ajustes</span>
         </nav>
       </aside>
@@ -122,6 +129,8 @@ export function WorkspaceShell({
             state={state}
             valuesHidden={valuesHidden}
           />
+        ) : activeView === 'registrations' ? (
+          <RegistrationsScreen onStateChange={onStateChange} state={state} />
         ) : (
           <div className="workspace-main" id="resumo">
             <div className="summary-heading">

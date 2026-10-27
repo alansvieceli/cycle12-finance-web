@@ -115,6 +115,22 @@ test('edits a planned value and persists it in the Summary', async ({ page }) =>
   await expect(page.getByText('R$ 3.500,00').first()).toBeVisible();
 });
 
+test('creates registrations and persists them after reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-cadastros.c12f',
+  });
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await page.getByLabel('Nome da categoria').fill('Lazer');
+  await page.getByRole('button', { name: 'Adicionar categoria' }).click();
+  await expect(page.getByRole('button', { name: 'Excluir Lazer' })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await expect(page.getByRole('button', { name: 'Excluir Lazer' })).toBeVisible();
+});
+
 test('keeps local work until a replacement import is confirmed', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
