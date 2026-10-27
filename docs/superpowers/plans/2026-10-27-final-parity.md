@@ -37,9 +37,9 @@
 
 **Files:** `src/components/app/workspace-shell.tsx`, summary/domain tests and E2E fixture.
 
-- [ ] Write failing E2E for imported month history, goal/commitment and salary allocation display.
-- [ ] Render read-only history and derived indicators from live `FinanceState`.
-- [ ] Verify focused/full tests and commit.
+- [x] Write failing E2E for imported month history, goal/commitment and salary allocation display.
+- [x] Render read-only history and derived indicators from live `FinanceState`.
+- [x] Verify focused/full tests and commit.
 
 ### Task 3: Finish contextual payments
 

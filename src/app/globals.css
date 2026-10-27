@@ -186,6 +186,35 @@ body {
   color: #aab7c8;
 }
 
+.summary-details {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0 12px;
+}
+
+.summary-details div {
+  background: #0d1117;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.summary-details dt,
+.summary-note {
+  color: #aab7c8;
+  font-size: 13px;
+}
+
+.summary-details dd {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 6px 0 0;
+}
+
+.summary-note {
+  margin: 0;
+}
+
 .positive {
   color: #42d695;
 }
@@ -606,7 +635,8 @@ h1 {
   .summary-kpis,
   .summary-charts,
   .charts-grid,
-  .planning-grid {
+  .planning-grid,
+  .summary-details {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -634,7 +664,8 @@ h1 {
   .summary-kpis,
   .summary-charts,
   .charts-grid,
-  .planning-grid {
+  .planning-grid,
+  .summary-details {
     grid-template-columns: 1fr;
   }
 }

@@ -106,6 +106,42 @@ test('shows imported finance history in the Summary', async ({ page }) => {
   await expect(page.getByText('R$ 2.500,00')).toBeVisible();
 });
 
+test('shows salary allocation and goal indicators in the Summary', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(
+      createValidBackup(5000, [
+        {
+          accounts: [],
+          categories: [],
+          month: 8,
+          totalExpenses: 1000,
+          totalIncome: 5000,
+          year: 2026,
+        },
+        {
+          accounts: [],
+          categories: [],
+          month: 9,
+          totalExpenses: 1400,
+          totalIncome: 5000,
+          year: 2026,
+        },
+      ]),
+    ),
+    mimeType: 'application/json',
+    name: 'backup-indicadores.c12f',
+  });
+
+  await expect(
+    page.getByRole('heading', { name: 'Distribuição da renda' }),
+  ).toBeVisible();
+  await expect(page.getByText('Dentro da meta')).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Tendência de gastos' }),
+  ).toBeVisible();
+});
+
 test('tracks paid and reviewed accounts in contextual payments', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({

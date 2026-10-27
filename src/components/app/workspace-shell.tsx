@@ -247,6 +247,67 @@ export function WorkspaceShell({
                 </small>
               </div>
             </dl>
+            <div className="summary-charts">
+              <section
+                aria-labelledby="salary-allocation-title"
+                className="summary-panel"
+              >
+                <h2 id="salary-allocation-title">Distribuição da renda</h2>
+                <dl className="summary-details">
+                  <div>
+                    <dt>Receita disponível</dt>
+                    <dd>{formatCurrency(summary.salaryAllocation.available)}</dd>
+                  </div>
+                  <div>
+                    <dt>Planejado</dt>
+                    <dd>{formatCurrency(summary.salaryAllocation.allocated)}</dd>
+                  </div>
+                  <div>
+                    <dt>Livre</dt>
+                    <dd
+                      className={
+                        summary.salaryAllocation.remaining < 0 ? 'negative' : 'positive'
+                      }
+                    >
+                      {formatCurrency(summary.salaryAllocation.remaining)}
+                    </dd>
+                  </div>
+                </dl>
+                <p className="summary-note">
+                  Meta de comprometimento: {state.settings.commitmentGoal}% ·{' '}
+                  {summary.goalStatus
+                    ? capitalize(summary.goalStatus)
+                    : 'Defina uma meta nos ajustes'}
+                </p>
+              </section>
+              <section aria-labelledby="trend-title" className="summary-panel">
+                <h2 id="trend-title">Tendência de gastos</h2>
+                {summary.expenseTrend ? (
+                  <dl className="summary-details">
+                    <div>
+                      <dt>Média do histórico</dt>
+                      <dd>{formatCurrency(summary.expenseTrend.average)}</dd>
+                    </div>
+                    <div>
+                      <dt>Mês atual</dt>
+                      <dd>{formatCurrency(summary.totalExpenses)}</dd>
+                    </div>
+                    <div>
+                      <dt>Comparação</dt>
+                      <dd>
+                        {summary.expenseTrend.direction === 'estável'
+                          ? 'Estável'
+                          : `${capitalize(summary.expenseTrend.direction)} da média`}
+                      </dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <p className="empty-chart">
+                    O histórico aparecerá aqui após dois meses registrados.
+                  </p>
+                )}
+              </section>
+            </div>
             <section aria-labelledby="extra-income-title" className="summary-panel">
               <h2 id="extra-income-title">Renda extra do mês</h2>
               <div className="registration-form">
@@ -378,4 +439,8 @@ export function WorkspaceShell({
       </section>
     </main>
   );
+}
+
+function capitalize(value: string) {
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

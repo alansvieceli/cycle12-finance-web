@@ -51,3 +51,39 @@ test('builds the current-month dashboard from finance state', () => {
     2000, 1000,
   ]);
 });
+
+test('derives salary allocation, goal status, and spending trend', () => {
+  const summary = buildSummaryData({
+    ...state,
+    monthHistory: [
+      {
+        accounts: [],
+        categories: [],
+        month: 4,
+        totalExpenses: 1600,
+        totalIncome: 3000,
+        year: 2026,
+      },
+      {
+        accounts: [],
+        categories: [],
+        month: 5,
+        totalExpenses: 2400,
+        totalIncome: 3000,
+        year: 2026,
+      },
+    ],
+  });
+
+  expect(summary.salaryAllocation).toEqual({
+    allocated: 2000,
+    available: 3500,
+    remaining: 1500,
+  });
+  expect(summary.goalStatus).toBe('dentro da meta');
+  expect(summary.expenseTrend).toEqual({
+    average: 2000,
+    difference: 0,
+    direction: 'estável',
+  });
+});
