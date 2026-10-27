@@ -14,7 +14,7 @@ Data da validação: 27 de outubro de 2026.
 `src/domain/mobile-compatibility.test.ts` cria um estado financeiro sintético na
 web, exporta o `.c12f` e o entrega diretamente para
 `../cycle12-finance-app/src/lib/financeBackup.ts` — o validador utilizado pelo
-mobile `4.0.42`. O teste passou.
+mobile `4.0.42`. O teste confirma também a preservação da cor de categoria.
 
 `e2e/release-acceptance.spec.ts` valida a jornada de navegador completa:
 

@@ -44,6 +44,7 @@ test('exports a backup accepted by the mobile validator', async () => {
 
   await expect(parseAndValidateBackupContent(content, hash)).resolves.toMatchObject({
     accountItems: state.accountItems,
+    categories: state.categories,
     monthlyValues: state.monthlyValues,
     paymentStatuses: state.paymentStatuses,
     settings: state.settings,
