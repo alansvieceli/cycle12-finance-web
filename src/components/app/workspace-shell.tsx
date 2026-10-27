@@ -8,6 +8,7 @@ import {
   percentageFormatter,
 } from '@/domain/formatters';
 import { setMonthlyValueAmount } from '@/domain/monthly-values';
+import { addAccount } from '@/domain/registrations';
 import { buildSummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
 import { ChartsScreen } from './charts-screen';
@@ -88,6 +89,27 @@ export function WorkspaceShell({
         amount,
       ),
     }));
+  }
+
+  function createCurrentMonthAccount(account: {
+    amount: number;
+    categoryId: string;
+    dueDay: number;
+    name: string;
+  }) {
+    const id = crypto.randomUUID();
+    return onStateChange((currentState) => {
+      const nextState = addAccount(currentState, { ...account, id });
+      return {
+        ...nextState,
+        monthlyValues: setMonthlyValueAmount(
+          nextState.monthlyValues,
+          id,
+          summary.currentMonth,
+          account.amount,
+        ),
+      };
+    });
   }
 
   function saveExtraIncome() {
@@ -175,6 +197,7 @@ export function WorkspaceShell({
               void updateCurrentMonthAmount(accountItemId, amount)
             }
             onBack={() => setActiveView('summary')}
+            onCreateAccount={createCurrentMonthAccount}
             onTogglePayment={(accountItemId) => void togglePayment(accountItemId)}
             onToggleReview={(accountItemId) => void toggleReview(accountItemId)}
             state={state}

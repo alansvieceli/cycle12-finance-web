@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { isAccountItemReviewed } from '@/domain/calculations';
 import { formatMonthLabel, maskCurrency } from '@/domain/formatters';
 import type { SummaryData } from '@/domain/summary-data';
@@ -8,6 +9,12 @@ import type { FinanceState } from '@/domain/types';
 type PaymentsScreenProps = {
   onAmountChange: (accountItemId: string, amount: number) => void;
   onBack: () => void;
+  onCreateAccount: (account: {
+    amount: number;
+    categoryId: string;
+    dueDay: number;
+    name: string;
+  }) => Promise<void>;
   onTogglePayment: (accountItemId: string) => void;
   onToggleReview: (accountItemId: string) => void;
   state: FinanceState;
@@ -18,15 +25,43 @@ type PaymentsScreenProps = {
 export function PaymentsScreen({
   onAmountChange,
   onBack,
+  onCreateAccount,
   onTogglePayment,
   onToggleReview,
   state,
   summary,
   valuesHidden,
 }: PaymentsScreenProps) {
+  const [name, setName] = useState('');
+  const [categoryId, setCategoryId] = useState(state.categories[0]?.id ?? '');
+  const [dueDay, setDueDay] = useState('1');
+  const [amount, setAmount] = useState('');
   const categoryNames = new Map(
     state.categories.map((category) => [category.id, category.name]),
   );
+
+  async function createAccount() {
+    const parsedDueDay = Number(dueDay);
+    const parsedAmount = Number(amount.replaceAll('.', '').replace(',', '.'));
+    if (
+      !name.trim() ||
+      !categoryId ||
+      !Number.isInteger(parsedDueDay) ||
+      parsedDueDay < 1 ||
+      parsedDueDay > 31 ||
+      !Number.isFinite(parsedAmount) ||
+      parsedAmount < 0
+    )
+      return;
+    await onCreateAccount({
+      amount: parsedAmount,
+      categoryId,
+      dueDay: parsedDueDay,
+      name: name.trim(),
+    });
+    setAmount('');
+    setName('');
+  }
 
   return (
     <div className="workspace-main">
@@ -34,6 +69,44 @@ export function PaymentsScreen({
         <h1>Pagamentos</h1>
         <p>{formatMonthLabel(summary.currentMonth.year, summary.currentMonth.month)}</p>
       </div>
+      <section aria-labelledby="new-payment-title" className="summary-panel">
+        <h2 id="new-payment-title">Nova conta neste mês</h2>
+        <div className="registration-form">
+          <input
+            aria-label="Nome da nova conta"
+            onChange={(event) => setName(event.target.value)}
+            value={name}
+          />
+          <select
+            aria-label="Categoria da nova conta"
+            onChange={(event) => setCategoryId(event.target.value)}
+            value={categoryId}
+          >
+            {state.categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </select>
+          <input
+            aria-label="Vencimento da nova conta"
+            max="31"
+            min="1"
+            onChange={(event) => setDueDay(event.target.value)}
+            type="number"
+            value={dueDay}
+          />
+          <input
+            aria-label="Valor da nova conta"
+            inputMode="decimal"
+            onChange={(event) => setAmount(event.target.value)}
+            value={amount}
+          />
+          <button onClick={createAccount} type="button">
+            Adicionar conta com valor
+          </button>
+        </div>
+      </section>
       <section
         aria-labelledby="payment-list-title"
         className="summary-panel accounts-panel"

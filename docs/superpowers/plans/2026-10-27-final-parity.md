@@ -45,9 +45,9 @@
 
 **Files:** `src/components/app/payments-screen.tsx`, `src/domain/registrations.ts`, `src/domain/monthly-values.ts`, E2E.
 
-- [ ] Write failing E2E for account creation with a current-month value and direct adjustment.
-- [ ] Implement the smallest accessible form using existing domain helpers.
-- [ ] Verify persistence after reload and commit.
+- [x] Write failing E2E for account creation with a current-month value and direct adjustment.
+- [x] Implement the smallest accessible form using existing domain helpers.
+- [x] Verify persistence after reload and commit.
 
 ### Task 4: Release evidence
 

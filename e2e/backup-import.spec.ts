@@ -175,6 +175,26 @@ test('adjusts a current-month account value from payments', async ({ page }) => 
   await expect(page.getByText('R$ 3.500,00').first()).toBeVisible();
 });
 
+test('creates an account with a current-month value from payments', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-nova-conta-pagamentos.c12f',
+  });
+  await page.getByRole('button', { name: 'Ver pagamentos' }).click();
+  await page.getByLabel('Nome da nova conta').fill('Energia');
+  await page.getByLabel('Vencimento da nova conta').fill('12');
+  await page.getByLabel('Valor da nova conta').fill('230');
+  await page.getByRole('button', { name: 'Adicionar conta com valor' }).click();
+  await expect(page.getByRole('row', { name: /Energia/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole('button', { name: 'Ver pagamentos' }).click();
+  await expect(page.getByLabel('Valor de Energia')).toHaveValue('230');
+});
+
 test('masks values for the current browser session', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
