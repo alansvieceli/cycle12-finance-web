@@ -72,28 +72,28 @@ hierarchy, not the finance behavior below.
   `biome:ci`, `format:check`, `knip`, `knip:production`, `dup`, and `check`.
 - Produces the `@/*` TypeScript alias used by every later task.
 
-- [ ] **Step 1: Scaffold the App Router project**
+- [x] **Step 1: Scaffold the App Router project**
 
 Run: `npx create-next-app@latest . --ts --app --src-dir --import-alias "@/*" --use-npm --eslint false`
 
-- [ ] **Step 2: Add the required quality and test dependencies**
+- [x] **Step 2: Add the required quality and test dependencies**
 
 Install current compatible Biome, Knip, Vitest, React Testing Library, jsdom,
 jscpd, Husky, and lint-staged only. Do not add a UI, state, date, chart, or
 IndexedDB package.
 
-- [ ] **Step 3: Configure scripts, Biome, Knip, Vitest coverage, hooks, semantic commits, and ignores**
+- [x] **Step 3: Configure scripts, Biome, Knip, Vitest coverage, hooks, semantic commits, and ignores**
 
 Adopt the mobile quality baseline, adapting Knip entry points to `src/app/`.
 Ignore `.next/`, `coverage/`, and `.superpowers/`; never use a real backup as a
 fixture.
 
-- [ ] **Step 4: Write the root-page smoke test, verify failure, then implement the minimal import-first root UI**
+- [x] **Step 4: Write the root-page smoke test, verify failure, then implement the minimal import-first root UI**
 
 Test: `src/app/page.test.tsx` expects a `Importar backup` heading. Keep
 `page.tsx` server-rendered and place browser work behind a client component.
 
-- [ ] **Step 5: Run initial validation and commit**
+- [x] **Step 5: Run initial validation and commit**
 
 Run: `npm run typecheck && npm run biome:ci && npm run test && npm run build`
 
@@ -261,7 +261,7 @@ git commit -m "feat: add local backup workspace shell"
 **Interfaces:**
 - Consumes Tasks 2, 4, and 5.
 - Produces complete editing/registration flows and current-month secondary
-payments flow for chart/settings screens.
+  payments flow for chart/settings screens.
 
 - [ ] **Step 1: Write failing component tests for Resumo and Pagamentos**
 

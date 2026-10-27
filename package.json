@@ -1,0 +1,51 @@
+{
+  "name": "cycle12-finance-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome lint . --error-on-warnings",
+    "lint:fix": "biome lint --write .",
+    "fix": "biome check --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "biome:ci": "biome ci . --error-on-warnings",
+    "knip": "knip --treat-config-hints-as-errors",
+    "knip:production": "knip --production --strict --treat-config-hints-as-errors",
+    "dup": "npx --yes jscpd src --min-tokens 50 --threshold 5",
+    "check": "npm run biome:ci && npm run typecheck && npm run test:coverage && npm run knip && npm run knip:production",
+    "prepare": "husky"
+  },
+  "dependencies": {
+    "next": "16.4.3",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/coverage-v8": "^5.0.5",
+    "husky": "^9.1.7",
+    "jscpd": "^5.4.2",
+    "jsdom": "^29.1.1",
+    "knip": "^6.43.0",
+    "lint-staged": "^17.6.0",
+    "typescript": "^5",
+    "vitest": "^5.0.5"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,jsonc}": "biome check --write --no-errors-on-unmatched"
+  }
+}

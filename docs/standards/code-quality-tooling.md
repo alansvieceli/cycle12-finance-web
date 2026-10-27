@@ -26,6 +26,11 @@ Run both `npm run knip` and `npm run knip:production` before closing a spec.
 Every ignored Knip finding needs a documented, specific reason; do not mute
 the entire category.
 
+## Validation commands
+
+Run `npm run check` for Biome, TypeScript, coverage, and both Knip modes. Run
+`npm run dup` and `npm run build` alongside it before closing a spec.
+
 ## Git hooks
 
 The setup task should reuse Husky, lint-staged, and the same semantic commit
