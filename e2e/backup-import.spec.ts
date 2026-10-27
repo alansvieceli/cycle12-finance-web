@@ -239,6 +239,24 @@ test('requires confirmation before deleting a registration', async ({ page }) =>
   ).toBeVisible();
 });
 
+test('reorders categories from registrations', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-ordenar-categoria.c12f',
+  });
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await page
+    .getByRole('textbox', { exact: true, name: 'Nome da categoria' })
+    .fill('Lazer');
+  await page.getByRole('button', { name: 'Adicionar categoria' }).click();
+  await page.getByRole('button', { name: 'Mover Lazer para cima' }).click();
+  await expect(
+    page.locator('.registration-section').first().locator('li').first(),
+  ).toContainText('Lazer');
+});
+
 test('updates finance settings and reflects salary in the Summary', async ({
   page,
 }) => {

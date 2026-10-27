@@ -6,6 +6,7 @@ import {
   deleteAccount,
   deleteCategory,
   deleteSubscription,
+  moveCategory,
   updateAccount,
   updateCategory,
   updateSubscription,
@@ -124,4 +125,19 @@ test('updates registrations without removing their referenced finance data', () 
     name: 'Vídeo',
     tag: 'Lazer',
   });
+});
+
+test('moves a category by swapping its sort order with the adjacent category', () => {
+  const twoCategories: FinanceState = {
+    ...state,
+    categories: [
+      ...state.categories,
+      { id: 'food', name: 'Alimentação', propagation: 'zero', sortOrder: 2 },
+    ],
+  };
+
+  expect(moveCategory(twoCategories, 'food', 'up').categories).toEqual([
+    { id: 'home', name: 'Moradia', propagation: 'zero', sortOrder: 2 },
+    { id: 'food', name: 'Alimentação', propagation: 'zero', sortOrder: 1 },
+  ]);
 });

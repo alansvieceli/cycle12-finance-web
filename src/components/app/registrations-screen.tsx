@@ -8,6 +8,7 @@ import {
   deleteAccount,
   deleteCategory,
   deleteSubscription,
+  moveCategory,
   updateAccount,
   updateCategory,
   updateSubscription,
@@ -172,6 +173,28 @@ export function RegistrationsScreen({
                 <option value="fixed">Fixo</option>
                 <option value="installment">Parcelado</option>
               </select>
+              <button
+                aria-label={`Mover ${category.name} para cima`}
+                onClick={() =>
+                  void onStateChange((current) =>
+                    moveCategory(current, category.id, 'up'),
+                  )
+                }
+                type="button"
+              >
+                ↑
+              </button>
+              <button
+                aria-label={`Mover ${category.name} para baixo`}
+                onClick={() =>
+                  void onStateChange((current) =>
+                    moveCategory(current, category.id, 'down'),
+                  )
+                }
+                type="button"
+              >
+                ↓
+              </button>
               <button
                 onClick={() =>
                   setPendingDeletion({

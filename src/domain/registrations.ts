@@ -1,4 +1,4 @@
-import { suggestNextCategorySortOrder } from './sorting';
+import { sortCategories, suggestNextCategorySortOrder } from './sorting';
 import type { AccountItem, Category, FinanceState, Subscription } from './types';
 
 export function addCategory(
@@ -49,6 +49,29 @@ export function updateCategory(
     categories: state.categories.map((category) =>
       category.id === categoryId ? { ...category, ...updates } : category,
     ),
+  };
+}
+
+export function moveCategory(
+  state: FinanceState,
+  categoryId: string,
+  direction: 'down' | 'up',
+): FinanceState {
+  const categories = sortCategories(state.categories);
+  const index = categories.findIndex((category) => category.id === categoryId);
+  const adjacent = categories[index + (direction === 'up' ? -1 : 1)];
+  const current = categories[index];
+  if (!current || !adjacent) return state;
+
+  return {
+    ...state,
+    categories: state.categories.map((category) => {
+      if (category.id === current.id)
+        return { ...category, sortOrder: adjacent.sortOrder };
+      if (category.id === adjacent.id)
+        return { ...category, sortOrder: current.sortOrder };
+      return category;
+    }),
   };
 }
 
