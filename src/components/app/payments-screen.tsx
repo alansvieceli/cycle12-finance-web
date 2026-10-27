@@ -143,18 +143,20 @@ export function PaymentsScreen({
                     <td>{categoryNames.get(account.categoryId) ?? 'Sem categoria'}</td>
                     <td>Dia {account.dueDay}</td>
                     <td>
-                      <input
-                        aria-label={`Valor de ${account.name}`}
-                        defaultValue={String(account.amount)}
-                        inputMode="decimal"
-                        onBlur={(event) => {
-                          const amount = Number(
-                            event.target.value.replaceAll('.', '').replace(',', '.'),
-                          );
-                          if (Number.isFinite(amount) && amount >= 0)
-                            onAmountChange(account.id, amount);
-                        }}
-                      />
+                      {valuesHidden ? null : (
+                        <input
+                          aria-label={`Valor de ${account.name}`}
+                          defaultValue={String(account.amount)}
+                          inputMode="decimal"
+                          onBlur={(event) => {
+                            const amount = Number(
+                              event.target.value.replaceAll('.', '').replace(',', '.'),
+                            );
+                            if (Number.isFinite(amount) && amount >= 0)
+                              onAmountChange(account.id, amount);
+                          }}
+                        />
+                      )}
                       <small>{maskCurrency(account.amount, valuesHidden)}</small>
                     </td>
                     <td>

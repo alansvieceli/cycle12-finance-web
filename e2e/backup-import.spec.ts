@@ -208,6 +208,22 @@ test('masks values for the current browser session', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Mostrar valores' })).toBeVisible();
 });
 
+test('does not expose payment adjustment values while values are hidden', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-pagamento-mascarado.c12f',
+  });
+  await page.getByRole('button', { name: 'Ocultar valores' }).click();
+  await page.getByRole('button', { name: 'Ver pagamentos' }).click();
+
+  await expect(page.getByLabel('Valor de Aluguel')).not.toBeVisible();
+  await expect(page.getByText('R$ ••••')).toBeVisible();
+});
+
 test('opens charts from the primary navigation', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
