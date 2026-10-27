@@ -38,6 +38,9 @@ export function WorkspaceShell({
     'summary' | 'charts' | 'planning' | 'registrations' | 'settings' | 'payments'
   >('summary');
   const [valuesHidden, setValuesHidden] = useState(false);
+  const [extraIncome, setExtraIncome] = useState(
+    String(state.settings.currentMonthExtraBalance),
+  );
   const summary = buildSummaryData(state);
   const categoryNames = new Map(
     state.categories.map((category) => [category.id, category.name]),
@@ -71,6 +74,15 @@ export function WorkspaceShell({
         accountItemId,
         summary.currentMonth,
       ),
+    }));
+  }
+
+  function saveExtraIncome() {
+    const amount = Number(extraIncome.trim().replaceAll('.', '').replace(',', '.'));
+    if (!Number.isFinite(amount) || amount < 0) return;
+    void onStateChange((currentState) => ({
+      ...currentState,
+      settings: { ...currentState.settings, currentMonthExtraBalance: amount },
     }));
   }
 
@@ -219,6 +231,20 @@ export function WorkspaceShell({
                 </small>
               </div>
             </dl>
+            <section aria-labelledby="extra-income-title" className="summary-panel">
+              <h2 id="extra-income-title">Renda extra do mês</h2>
+              <div className="registration-form">
+                <input
+                  aria-label="Renda extra do mês"
+                  inputMode="decimal"
+                  onChange={(event) => setExtraIncome(event.target.value)}
+                  value={extraIncome}
+                />
+                <button onClick={saveExtraIncome} type="button">
+                  Salvar renda extra
+                </button>
+              </div>
+            </section>
             <div className="summary-charts">
               <section aria-labelledby="projection-title" className="summary-panel">
                 <h2 id="projection-title">Projeção dos próximos meses</h2>

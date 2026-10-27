@@ -67,6 +67,21 @@ test('updates a current-month payment and persists the Summary state', async ({
   ).toBeVisible();
 });
 
+test('adds current-month extra income from the Summary', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-renda-extra.c12f',
+  });
+
+  await page.getByRole('textbox', { name: 'Renda extra do mês' }).fill('500');
+  await page.getByRole('button', { name: 'Salvar renda extra' }).click();
+  await expect(page.getByText('R$ 4.300,00').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByText('R$ 4.300,00').first()).toBeVisible();
+});
+
 test('tracks paid and reviewed accounts in contextual payments', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
