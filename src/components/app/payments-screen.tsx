@@ -6,6 +6,7 @@ import type { SummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
 
 type PaymentsScreenProps = {
+  onAmountChange: (accountItemId: string, amount: number) => void;
   onBack: () => void;
   onTogglePayment: (accountItemId: string) => void;
   onToggleReview: (accountItemId: string) => void;
@@ -15,6 +16,7 @@ type PaymentsScreenProps = {
 };
 
 export function PaymentsScreen({
+  onAmountChange,
   onBack,
   onTogglePayment,
   onToggleReview,
@@ -67,7 +69,21 @@ export function PaymentsScreen({
                     <td>{account.name}</td>
                     <td>{categoryNames.get(account.categoryId) ?? 'Sem categoria'}</td>
                     <td>Dia {account.dueDay}</td>
-                    <td>{maskCurrency(account.amount, valuesHidden)}</td>
+                    <td>
+                      <input
+                        aria-label={`Valor de ${account.name}`}
+                        defaultValue={String(account.amount)}
+                        inputMode="decimal"
+                        onBlur={(event) => {
+                          const amount = Number(
+                            event.target.value.replaceAll('.', '').replace(',', '.'),
+                          );
+                          if (Number.isFinite(amount) && amount >= 0)
+                            onAmountChange(account.id, amount);
+                        }}
+                      />
+                      <small>{maskCurrency(account.amount, valuesHidden)}</small>
+                    </td>
                     <td>
                       <button
                         aria-label={`Marcar ${account.name} como ${account.isPaid ? 'pendente' : 'pago'}`}

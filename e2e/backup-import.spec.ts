@@ -124,6 +124,21 @@ test('tracks paid and reviewed accounts in contextual payments', async ({ page }
   await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
 });
 
+test('adjusts a current-month account value from payments', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-ajuste-pagamento.c12f',
+  });
+  await page.getByRole('button', { name: 'Ver pagamentos' }).click();
+  const amount = page.getByLabel('Valor de Aluguel');
+  await amount.fill('1500');
+  await amount.blur();
+  await page.getByRole('button', { name: 'Voltar ao resumo' }).click();
+  await expect(page.getByText('R$ 3.500,00').first()).toBeVisible();
+});
+
 test('masks values for the current browser session', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({

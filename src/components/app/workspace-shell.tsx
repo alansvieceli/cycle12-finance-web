@@ -7,6 +7,7 @@ import {
   maskCurrency,
   percentageFormatter,
 } from '@/domain/formatters';
+import { setMonthlyValueAmount } from '@/domain/monthly-values';
 import { buildSummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
 import { ChartsScreen } from './charts-screen';
@@ -73,6 +74,18 @@ export function WorkspaceShell({
         currentState.paymentStatuses,
         accountItemId,
         summary.currentMonth,
+      ),
+    }));
+  }
+
+  function updateCurrentMonthAmount(accountItemId: string, amount: number) {
+    return onStateChange((currentState) => ({
+      ...currentState,
+      monthlyValues: setMonthlyValueAmount(
+        currentState.monthlyValues,
+        accountItemId,
+        summary.currentMonth,
+        amount,
       ),
     }));
   }
@@ -158,6 +171,9 @@ export function WorkspaceShell({
           <ChartsScreen state={state} valuesHidden={valuesHidden} />
         ) : activeView === 'payments' ? (
           <PaymentsScreen
+            onAmountChange={(accountItemId, amount) =>
+              void updateCurrentMonthAmount(accountItemId, amount)
+            }
             onBack={() => setActiveView('summary')}
             onTogglePayment={(accountItemId) => void togglePayment(accountItemId)}
             onToggleReview={(accountItemId) => void toggleReview(accountItemId)}
