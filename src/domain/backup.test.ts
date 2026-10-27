@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
-import { canonicalStringify, parseAndValidateBackupContent } from './backup';
+import {
+  canonicalStringify,
+  createBackupContent,
+  parseAndValidateBackupContent,
+} from './backup';
 
 const validData = {
   accountItems: [
@@ -52,6 +56,18 @@ const validData = {
 
 test('validates a mobile-compatible backup with every finance collection', async () => {
   const content = buildBackup(validData);
+
+  await expect(parseAndValidateBackupContent(content, testHash)).resolves.toEqual(
+    validData,
+  );
+});
+
+test('creates a mobile-compatible backup that restores the complete state', async () => {
+  const content = await createBackupContent(
+    validData,
+    testHash,
+    '2026-10-27T00:00:00.000Z',
+  );
 
   await expect(parseAndValidateBackupContent(content, testHash)).resolves.toEqual(
     validData,

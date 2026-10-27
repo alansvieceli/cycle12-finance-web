@@ -62,6 +62,30 @@ export async function parseAndValidateBackupContent(
   return validateFinanceState(envelope.data);
 }
 
+export async function createBackupContent(
+  state: FinanceState,
+  hashPayload: BackupHashFunction,
+  exportedAt = new Date().toISOString(),
+): Promise<string> {
+  const payload = {
+    app: { name: 'Cycle12 Finance' as const, storageVersion: 2 },
+    data: state,
+    exportedAt,
+    format: BACKUP_FORMAT,
+    formatVersion: BACKUP_FORMAT_VERSION,
+  };
+  const canonicalPayloadHash = await hashPayload(canonicalStringify(payload));
+
+  return JSON.stringify(
+    {
+      ...payload,
+      integrity: { algorithm: BACKUP_HASH_ALGORITHM, canonicalPayloadHash },
+    },
+    null,
+    2,
+  );
+}
+
 export function canonicalStringify(value: unknown): string {
   return JSON.stringify(sortCanonicalValue(value));
 }
