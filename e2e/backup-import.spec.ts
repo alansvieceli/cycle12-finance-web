@@ -115,6 +115,23 @@ test('edits a planned value and persists it in the Summary', async ({ page }) =>
   await expect(page.getByText('R$ 3.500,00').first()).toBeVisible();
 });
 
+test('applies a planning adjustment over installments', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .getByLabel('Selecionar arquivo .c12f')
+    .setInputFiles({
+      buffer: Buffer.from(createValidBackup()),
+      mimeType: 'application/json',
+      name: 'backup-ajuste.c12f',
+    });
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  await page.getByLabel('Valor do ajuste').fill('100');
+  await page.getByLabel('Parcelas').fill('2');
+  await page.getByRole('button', { name: 'Adicionar ajuste' }).click();
+  await expect(page.getByLabel('Valor de Out/2026')).toHaveValue('1.300,00');
+  await expect(page.getByLabel('Valor de Nov/2026')).toHaveValue('100,00');
+});
+
 test('creates registrations and persists them after reload', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({

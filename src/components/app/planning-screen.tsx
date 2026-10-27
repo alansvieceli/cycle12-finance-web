@@ -5,7 +5,7 @@ import {
   formatMonthLabel,
   maskCurrency,
 } from '@/domain/formatters';
-import { setMonthlyValueAmount } from '@/domain/monthly-values';
+import { adjustMonthlyValue, setMonthlyValueAmount } from '@/domain/monthly-values';
 import { sortAccountItems } from '@/domain/sorting';
 import type { FinanceState } from '@/domain/types';
 
@@ -24,6 +24,8 @@ export function PlanningScreen({
 }: PlanningScreenProps) {
   const accounts = sortAccountItems(state.accountItems, state.categories);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
+  const [adjustment, setAdjustment] = useState('');
+  const [installments, setInstallments] = useState('1');
   const months = createProjectionMonths(
     new Date(state.settings.windowStartYear, state.settings.windowStartMonth - 1, 1),
     12,
@@ -42,6 +44,24 @@ export function PlanningScreen({
         amount,
       ),
     }));
+  }
+
+  function applyAdjustment(operation: 'add' | 'subtract') {
+    const amount = parseAmount(adjustment);
+    const count = Number(installments);
+    if (!account || amount === null || amount <= 0 || !Number.isInteger(count)) return;
+    void onStateChange((current) => ({
+      ...current,
+      monthlyValues: adjustMonthlyValue(
+        current.monthlyValues,
+        account.id,
+        months[0],
+        amount,
+        operation,
+        count,
+      ),
+    }));
+    setAdjustment('');
   }
 
   return (
@@ -69,6 +89,29 @@ export function PlanningScreen({
               ))}
             </select>
           </label>
+          <div className="registration-form">
+            <input
+              aria-label="Valor do ajuste"
+              inputMode="decimal"
+              onChange={(event) => setAdjustment(event.target.value)}
+              placeholder="Valor do ajuste"
+              value={adjustment}
+            />
+            <input
+              aria-label="Parcelas"
+              min="1"
+              max="12"
+              onChange={(event) => setInstallments(event.target.value)}
+              type="number"
+              value={installments}
+            />
+            <button onClick={() => applyAdjustment('add')} type="button">
+              Adicionar ajuste
+            </button>
+            <button onClick={() => applyAdjustment('subtract')} type="button">
+              Subtrair ajuste
+            </button>
+          </div>
           <div className="planning-grid">
             {months.map((month) => {
               const amount = getMonthlyValueAmount(
@@ -83,6 +126,7 @@ export function PlanningScreen({
                     aria-label={`Valor de ${formatMonthLabel(month.year, month.month)}`}
                     defaultValue={formatEditableAmount(amount)}
                     inputMode="decimal"
+                    key={`${month.key}-${amount}`}
                     onBlur={(event) => updateValue(month, event.target.value)}
                     type="text"
                   />
