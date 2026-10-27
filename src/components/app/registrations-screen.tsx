@@ -1,6 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
+import { CHART_PALETTE } from '@/domain/chart-data';
+import { currencyFormatter } from '@/domain/formatters';
 import {
   addAccount,
   addCategory,
@@ -14,6 +16,7 @@ import {
   updateSubscription,
 } from '@/domain/registrations';
 import { sortAccountItems, sortCategories } from '@/domain/sorting';
+import { groupSubscriptionsByTag } from '@/domain/subscriptions';
 import type { FinanceState } from '@/domain/types';
 
 type RegistrationsScreenProps = {
@@ -42,6 +45,9 @@ export function RegistrationsScreen({
   const [subscriptionName, setSubscriptionName] = useState('');
   const [subscriptionAmount, setSubscriptionAmount] = useState('');
   const [subscriptionTag, setSubscriptionTag] = useState('');
+  const [section, setSection] = useState<'categories' | 'accounts' | 'subscriptions'>(
+    'categories',
+  );
   const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion>();
 
   function createCategory() {
@@ -131,71 +137,54 @@ export function RegistrationsScreen({
         <h1>Cadastros</h1>
         <p>Categorias, contas e assinaturas</p>
       </div>
-      <section className="summary-panel registration-section">
-        <h2>Categorias</h2>
-        <div className="registration-form">
-          <input
-            aria-label="Nome da categoria"
-            onChange={(event) => setCategoryName(event.target.value)}
-            value={categoryName}
-          />
-          <button onClick={createCategory} type="button">
-            Adicionar categoria
+      <fieldset aria-label="Seção de cadastros" className="segmented">
+        {sections.map(([id, label]) => (
+          <button
+            aria-pressed={section === id}
+            key={id}
+            onClick={() => setSection(id)}
+            type="button"
+          >
+            {label}
           </button>
-        </div>
-        <ul>
-          {sortCategories(state.categories).map((category) => (
-            <li key={category.id}>
-              <input
-                aria-label={`Nome da categoria ${category.name}`}
-                defaultValue={category.name}
-                onBlur={(event) => changeCategoryName(category.id, event.target.value)}
-              />
-              <input
-                aria-label={`Cor da categoria ${category.name}`}
-                onChange={(event) =>
-                  void onStateChange((current) => {
-                    const currentCategory = current.categories.find(
-                      (item) => item.id === category.id,
-                    );
-                    return currentCategory
-                      ? updateCategory(current, category.id, {
-                          ...currentCategory,
-                          color: event.target.value,
-                        })
-                      : current;
-                  })
-                }
-                type="color"
-                value={category.color ?? '#f97316'}
-              />
-              <select
-                aria-label={`Propagação da categoria ${category.name}`}
-                defaultValue={category.propagation}
-                onChange={(event) =>
-                  void onStateChange((current) => {
-                    const currentCategory = current.categories.find(
-                      (item) => item.id === category.id,
-                    );
-                    return currentCategory
-                      ? updateCategory(current, category.id, {
-                          ...currentCategory,
-                          propagation: event.target
-                            .value as typeof category.propagation,
-                        })
-                      : current;
-                  })
-                }
-              >
-                <option value="zero">Zerar</option>
-                <option value="fixed">Fixo</option>
-                <option value="installment">Parcelado</option>
-              </select>
-              {category.propagation === 'installment' ? (
+        ))}
+      </fieldset>
+      {section === 'categories' ? (
+        <section className="summary-panel registration-section">
+          <h2>Categorias</h2>
+          <div className="toolbar">
+            <input
+              aria-label="Nome da categoria"
+              placeholder="Nome da categoria"
+              onChange={(event) => setCategoryName(event.target.value)}
+              value={categoryName}
+            />
+            <button className="primary" onClick={createCategory} type="button">
+              Adicionar categoria
+            </button>
+          </div>
+          <div aria-hidden="true" className="registration-head cols-categories">
+            <span>Nome</span>
+            <span>Cor</span>
+            <span>Propagação</span>
+            <span>Fim do parcelamento</span>
+            <span />
+            <span />
+            <span />
+          </div>
+          <ul className="registration-list cols-categories">
+            {sortCategories(state.categories).map((category, index) => (
+              <li key={category.id}>
                 <input
-                  aria-label={`Fim do parcelamento ${category.name}`}
-                  defaultValue={category.installmentEndDate}
+                  aria-label={`Nome da categoria ${category.name}`}
+                  defaultValue={category.name}
                   onBlur={(event) =>
+                    changeCategoryName(category.id, event.target.value)
+                  }
+                />
+                <input
+                  aria-label={`Cor da categoria ${category.name}`}
+                  onChange={(event) =>
                     void onStateChange((current) => {
                       const currentCategory = current.categories.find(
                         (item) => item.id === category.id,
@@ -203,122 +192,152 @@ export function RegistrationsScreen({
                       return currentCategory
                         ? updateCategory(current, category.id, {
                             ...currentCategory,
-                            installmentEndDate: event.target.value || undefined,
+                            color: event.target.value,
                           })
                         : current;
                     })
                   }
-                  type="month"
+                  type="color"
+                  value={(
+                    category.color ?? CHART_PALETTE[index % CHART_PALETTE.length]
+                  ).toLowerCase()}
                 />
-              ) : null}
-              <button
-                aria-label={`Mover ${category.name} para cima`}
-                onClick={() =>
-                  void onStateChange((current) =>
-                    moveCategory(current, category.id, 'up'),
-                  )
-                }
-                type="button"
-              >
-                ↑
-              </button>
-              <button
-                aria-label={`Mover ${category.name} para baixo`}
-                onClick={() =>
-                  void onStateChange((current) =>
-                    moveCategory(current, category.id, 'down'),
-                  )
-                }
-                type="button"
-              >
-                ↓
-              </button>
-              <button
-                onClick={() =>
-                  setPendingDeletion({
-                    id: category.id,
-                    kind: 'category',
-                    name: category.name,
-                  })
-                }
-                type="button"
-              >
-                Excluir {category.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="summary-panel registration-section">
-        <h2>Contas</h2>
-        <div className="registration-form">
-          <input
-            aria-label="Nome da conta"
-            onChange={(event) => setAccountName(event.target.value)}
-            value={accountName}
-          />
-          <select
-            aria-label="Categoria da conta"
-            onChange={(event) => setAccountCategoryId(event.target.value)}
-            value={accountCategoryId}
-          >
-            {state.categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
+                <select
+                  aria-label={`Propagação da categoria ${category.name}`}
+                  defaultValue={category.propagation}
+                  onChange={(event) =>
+                    void onStateChange((current) => {
+                      const currentCategory = current.categories.find(
+                        (item) => item.id === category.id,
+                      );
+                      return currentCategory
+                        ? updateCategory(current, category.id, {
+                            ...currentCategory,
+                            propagation: event.target
+                              .value as typeof category.propagation,
+                          })
+                        : current;
+                    })
+                  }
+                >
+                  <option value="zero">Zerar</option>
+                  <option value="fixed">Fixo</option>
+                  <option value="installment">Parcelado</option>
+                </select>
+                {category.propagation === 'installment' ? (
+                  <input
+                    aria-label={`Fim do parcelamento ${category.name}`}
+                    defaultValue={category.installmentEndDate}
+                    onBlur={(event) =>
+                      void onStateChange((current) => {
+                        const currentCategory = current.categories.find(
+                          (item) => item.id === category.id,
+                        );
+                        return currentCategory
+                          ? updateCategory(current, category.id, {
+                              ...currentCategory,
+                              installmentEndDate: event.target.value || undefined,
+                            })
+                          : current;
+                      })
+                    }
+                    type="month"
+                  />
+                ) : (
+                  <span />
+                )}
+                <button
+                  aria-label={`Mover ${category.name} para cima`}
+                  onClick={() =>
+                    void onStateChange((current) =>
+                      moveCategory(current, category.id, 'up'),
+                    )
+                  }
+                  type="button"
+                >
+                  ↑
+                </button>
+                <button
+                  aria-label={`Mover ${category.name} para baixo`}
+                  onClick={() =>
+                    void onStateChange((current) =>
+                      moveCategory(current, category.id, 'down'),
+                    )
+                  }
+                  type="button"
+                >
+                  ↓
+                </button>
+                <button
+                  aria-label={`Excluir ${category.name}`}
+                  className="danger"
+                  onClick={() =>
+                    setPendingDeletion({
+                      id: category.id,
+                      kind: 'category',
+                      name: category.name,
+                    })
+                  }
+                  type="button"
+                >
+                  Excluir
+                </button>
+              </li>
             ))}
-          </select>
-          <input
-            aria-label="Dia de vencimento"
-            max="31"
-            min="1"
-            onChange={(event) => setAccountDueDay(event.target.value)}
-            type="number"
-            value={accountDueDay}
-          />
-          <button onClick={createAccount} type="button">
-            Adicionar conta
-          </button>
-        </div>
-        <ul>
-          {sortAccountItems(state.accountItems, state.categories).map((account) => (
-            <li key={account.id}>
-              <input
-                aria-label={`Nome da conta ${account.name}`}
-                defaultValue={account.name}
-                onBlur={(event) => changeAccountName(account.id, event.target.value)}
-              />
-              <select
-                aria-label={`Categoria de ${account.name}`}
-                defaultValue={account.categoryId}
-                onChange={(event) =>
-                  void onStateChange((current) => {
-                    const currentAccount = current.accountItems.find(
-                      (item) => item.id === account.id,
-                    );
-                    return currentAccount
-                      ? updateAccount(current, account.id, {
-                          ...currentAccount,
-                          categoryId: event.target.value,
-                        })
-                      : current;
-                  })
-                }
-              >
-                {state.categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-              <input
-                aria-label={`Vencimento de ${account.name}`}
-                defaultValue={account.dueDay}
-                max="31"
-                min="1"
-                onBlur={(event) => {
-                  const dueDay = Number(event.target.value);
-                  if (Number.isInteger(dueDay) && dueDay >= 1 && dueDay <= 31)
+          </ul>
+        </section>
+      ) : null}
+      {section === 'accounts' ? (
+        <section className="summary-panel registration-section">
+          <h2>Contas</h2>
+          <div className="toolbar">
+            <input
+              aria-label="Nome da conta"
+              placeholder="Nome da conta"
+              onChange={(event) => setAccountName(event.target.value)}
+              value={accountName}
+            />
+            <select
+              aria-label="Categoria da conta"
+              onChange={(event) => setAccountCategoryId(event.target.value)}
+              value={accountCategoryId}
+            >
+              {state.categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            <input
+              aria-label="Dia de vencimento"
+              max="31"
+              min="1"
+              onChange={(event) => setAccountDueDay(event.target.value)}
+              type="number"
+              value={accountDueDay}
+            />
+            <button className="primary" onClick={createAccount} type="button">
+              Adicionar conta
+            </button>
+          </div>
+          <div aria-hidden="true" className="registration-head cols-accounts">
+            <span>Nome</span>
+            <span>Categoria</span>
+            <span>Vencimento</span>
+            <span />
+          </div>
+          <ul className="registration-list cols-accounts">
+            {sortAccountItems(state.accountItems, state.categories).map((account) => (
+              <li key={account.id}>
+                <input
+                  aria-label={`Nome da conta ${account.name}`}
+                  defaultValue={account.name}
+                  onBlur={(event) => changeAccountName(account.id, event.target.value)}
+                />
+                <select
+                  aria-label={`Categoria de ${account.name}`}
+                  defaultValue={account.categoryId}
+                  onChange={(event) =>
                     void onStateChange((current) => {
                       const currentAccount = current.accountItems.find(
                         (item) => item.id === account.id,
@@ -326,127 +345,185 @@ export function RegistrationsScreen({
                       return currentAccount
                         ? updateAccount(current, account.id, {
                             ...currentAccount,
-                            dueDay,
+                            categoryId: event.target.value,
                           })
                         : current;
-                    });
-                }}
-                type="number"
-              />
-              <button
-                onClick={() =>
-                  setPendingDeletion({
-                    id: account.id,
-                    kind: 'account',
-                    name: account.name,
-                  })
+                    })
+                  }
+                >
+                  {state.categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  aria-label={`Vencimento de ${account.name}`}
+                  defaultValue={account.dueDay}
+                  max="31"
+                  min="1"
+                  onBlur={(event) => {
+                    const dueDay = Number(event.target.value);
+                    if (Number.isInteger(dueDay) && dueDay >= 1 && dueDay <= 31)
+                      void onStateChange((current) => {
+                        const currentAccount = current.accountItems.find(
+                          (item) => item.id === account.id,
+                        );
+                        return currentAccount
+                          ? updateAccount(current, account.id, {
+                              ...currentAccount,
+                              dueDay,
+                            })
+                          : current;
+                      });
+                  }}
+                  type="number"
+                />
+                <button
+                  aria-label={`Excluir ${account.name}`}
+                  className="danger"
+                  onClick={() =>
+                    setPendingDeletion({
+                      id: account.id,
+                      kind: 'account',
+                      name: account.name,
+                    })
+                  }
+                  type="button"
+                >
+                  Excluir
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {section === 'subscriptions' ? (
+        <section className="summary-panel registration-section">
+          <h2>Assinaturas</h2>
+          <div className="toolbar">
+            <input
+              aria-label="Nome da assinatura"
+              placeholder="Nome da assinatura"
+              onChange={(event) => setSubscriptionName(event.target.value)}
+              value={subscriptionName}
+            />
+            <input
+              aria-label="Valor da assinatura"
+              placeholder="Valor mensal"
+              inputMode="decimal"
+              onChange={(event) => setSubscriptionAmount(event.target.value)}
+              value={subscriptionAmount}
+            />
+            <input
+              aria-label="Grupo da assinatura"
+              placeholder="Grupo (opcional)"
+              onChange={(event) => setSubscriptionTag(event.target.value)}
+              value={subscriptionTag}
+            />
+            <button className="primary" onClick={createSubscription} type="button">
+              Adicionar assinatura
+            </button>
+          </div>
+          <div aria-hidden="true" className="registration-head cols-subscriptions">
+            <span>Nome</span>
+            <span>Valor mensal</span>
+            <span>Grupo</span>
+            <span />
+          </div>
+          {groupSubscriptionsByTag(state.subscriptions).map((group, index) => (
+            <div key={group.tag}>
+              <h3
+                className="group-header"
+                style={
+                  {
+                    '--dot': CHART_PALETTE[index % CHART_PALETTE.length],
+                  } as CSSProperties
                 }
-                type="button"
               >
-                Excluir {account.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section className="summary-panel registration-section">
-        <h2>Assinaturas</h2>
-        <div className="registration-form">
-          <input
-            aria-label="Nome da assinatura"
-            onChange={(event) => setSubscriptionName(event.target.value)}
-            value={subscriptionName}
-          />
-          <input
-            aria-label="Valor da assinatura"
-            inputMode="decimal"
-            onChange={(event) => setSubscriptionAmount(event.target.value)}
-            value={subscriptionAmount}
-          />
-          <input
-            aria-label="Grupo da assinatura"
-            onChange={(event) => setSubscriptionTag(event.target.value)}
-            value={subscriptionTag}
-          />
-          <button onClick={createSubscription} type="button">
-            Adicionar assinatura
-          </button>
-        </div>
-        <ul>
-          {state.subscriptions.map((subscription) => (
-            <li key={subscription.id}>
-              <input
-                aria-label={`Nome da assinatura ${subscription.name}`}
-                defaultValue={subscription.name}
-                onBlur={(event) => {
-                  const name = event.target.value.trim();
-                  if (name)
-                    void onStateChange((current) => {
-                      const currentSubscription = current.subscriptions.find(
-                        (item) => item.id === subscription.id,
-                      );
-                      return currentSubscription
-                        ? updateSubscription(current, subscription.id, {
-                            ...currentSubscription,
-                            name,
-                          })
-                        : current;
-                    });
-                }}
-              />
-              <input
-                aria-label={`Valor da assinatura ${subscription.name}`}
-                defaultValue={subscription.amount}
-                inputMode="decimal"
-                onBlur={(event) => {
-                  const amount = Number(event.target.value.replace(',', '.'));
-                  if (Number.isFinite(amount) && amount >= 0)
-                    void onStateChange((current) => {
-                      const currentSubscription = current.subscriptions.find(
-                        (item) => item.id === subscription.id,
-                      );
-                      return currentSubscription
-                        ? updateSubscription(current, subscription.id, {
-                            ...currentSubscription,
-                            amount,
-                          })
-                        : current;
-                    });
-                }}
-              />
-              <input
-                aria-label={`Grupo da assinatura ${subscription.name}`}
-                defaultValue={subscription.tag}
-                onBlur={(event) =>
-                  void onStateChange((current) => {
-                    const currentSubscription = current.subscriptions.find(
-                      (item) => item.id === subscription.id,
-                    );
-                    return currentSubscription
-                      ? updateSubscription(current, subscription.id, {
-                          ...currentSubscription,
-                          tag: event.target.value.trim() || undefined,
+                <span>{group.tag}</span>
+                <span>{currencyFormatter.format(group.total)}</span>
+              </h3>
+              <ul className="registration-list cols-subscriptions">
+                {group.subscriptions.map((subscription) => (
+                  <li key={subscription.id}>
+                    <input
+                      aria-label={`Nome da assinatura ${subscription.name}`}
+                      defaultValue={subscription.name}
+                      onBlur={(event) => {
+                        const name = event.target.value.trim();
+                        if (name)
+                          void onStateChange((current) => {
+                            const currentSubscription = current.subscriptions.find(
+                              (item) => item.id === subscription.id,
+                            );
+                            return currentSubscription
+                              ? updateSubscription(current, subscription.id, {
+                                  ...currentSubscription,
+                                  name,
+                                })
+                              : current;
+                          });
+                      }}
+                    />
+                    <input
+                      aria-label={`Valor da assinatura ${subscription.name}`}
+                      defaultValue={subscription.amount}
+                      inputMode="decimal"
+                      onBlur={(event) => {
+                        const amount = Number(event.target.value.replace(',', '.'));
+                        if (Number.isFinite(amount) && amount >= 0)
+                          void onStateChange((current) => {
+                            const currentSubscription = current.subscriptions.find(
+                              (item) => item.id === subscription.id,
+                            );
+                            return currentSubscription
+                              ? updateSubscription(current, subscription.id, {
+                                  ...currentSubscription,
+                                  amount,
+                                })
+                              : current;
+                          });
+                      }}
+                    />
+                    <input
+                      aria-label={`Grupo da assinatura ${subscription.name}`}
+                      defaultValue={subscription.tag}
+                      onBlur={(event) =>
+                        void onStateChange((current) => {
+                          const currentSubscription = current.subscriptions.find(
+                            (item) => item.id === subscription.id,
+                          );
+                          return currentSubscription
+                            ? updateSubscription(current, subscription.id, {
+                                ...currentSubscription,
+                                tag: event.target.value.trim() || undefined,
+                              })
+                            : current;
                         })
-                      : current;
-                  })
-                }
-              />
-              <button
-                onClick={() =>
-                  setPendingDeletion({
-                    id: subscription.id,
-                    kind: 'subscription',
-                    name: subscription.name,
-                  })
-                }
-                type="button"
-              >
-                Excluir {subscription.name}
-              </button>
-            </li>
+                      }
+                    />
+                    <button
+                      aria-label={`Excluir ${subscription.name}`}
+                      className="danger"
+                      onClick={() =>
+                        setPendingDeletion({
+                          id: subscription.id,
+                          kind: 'subscription',
+                          name: subscription.name,
+                        })
+                      }
+                      type="button"
+                    >
+                      Excluir
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </ul>
-      </section>
+        </section>
+      ) : null}
       {pendingDeletion ? (
         <div className="import-dialog-backdrop">
           <section
@@ -468,7 +545,7 @@ export function RegistrationsScreen({
               <button onClick={() => setPendingDeletion(undefined)} type="button">
                 Cancelar
               </button>
-              <button onClick={confirmDeletion} type="button">
+              <button className="danger" onClick={confirmDeletion} type="button">
                 Confirmar exclusão
               </button>
             </div>
@@ -484,3 +561,9 @@ function getDeletionLabel(kind: PendingDeletion['kind']) {
   if (kind === 'account') return 'conta';
   return 'assinatura';
 }
+
+const sections = [
+  ['categories', 'Categorias'],
+  ['accounts', 'Contas'],
+  ['subscriptions', 'Assinaturas'],
+] as const;

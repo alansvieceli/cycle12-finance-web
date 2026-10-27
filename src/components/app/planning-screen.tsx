@@ -33,6 +33,10 @@ export function PlanningScreen({
     new Date(state.settings.windowStartYear, state.settings.windowStartMonth - 1, 1),
     12,
   );
+  const total = months.reduce(
+    (sum, month) => sum + getMonthlyValueAmount(state.monthlyValues, accountId, month),
+    0,
+  );
   const account = accounts.find((item) => item.id === accountId);
 
   function updateValue(month: (typeof months)[number], value: string) {
@@ -97,7 +101,7 @@ export function PlanningScreen({
         </section>
       ) : (
         <section className="summary-panel planning-panel">
-          <label>
+          <label className="field">
             Conta
             <select
               onChange={(event) => setAccountId(event.target.value)}
@@ -110,7 +114,7 @@ export function PlanningScreen({
               ))}
             </select>
           </label>
-          <div className="registration-form">
+          <div className="toolbar">
             <input
               aria-label="Valor do ajuste"
               inputMode="decimal"
@@ -126,7 +130,11 @@ export function PlanningScreen({
               type="number"
               value={installments}
             />
-            <button onClick={() => applyAdjustment('add')} type="button">
+            <button
+              className="primary"
+              onClick={() => applyAdjustment('add')}
+              type="button"
+            >
               Adicionar ajuste
             </button>
             <button onClick={() => applyAdjustment('subtract')} type="button">
@@ -134,7 +142,7 @@ export function PlanningScreen({
             </button>
           </div>
           <div className="bulk-values">
-            <label>
+            <label className="field">
               Lista de valores, um por linha
               <textarea
                 aria-label="Lista de valores"
@@ -142,7 +150,7 @@ export function PlanningScreen({
                 value={valueList}
               />
             </label>
-            <button onClick={importValueList} type="button">
+            <button className="primary" onClick={importValueList} type="button">
               Importar lista
             </button>
             {listError ? <p aria-live="polite">{listError}</p> : null}
@@ -155,7 +163,7 @@ export function PlanningScreen({
                 month,
               );
               return (
-                <label key={month.key}>
+                <label className="field" key={month.key}>
                   {formatMonthLabel(month.year, month.month)}
                   <input
                     aria-label={`Valor de ${formatMonthLabel(month.year, month.month)}`}
@@ -170,6 +178,10 @@ export function PlanningScreen({
               );
             })}
           </div>
+          <p className="planning-total">
+            <span>Total dos 12 meses</span>
+            <span>{maskCurrency(total, valuesHidden)}</span>
+          </p>
         </section>
       )}
     </div>

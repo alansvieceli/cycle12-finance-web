@@ -71,7 +71,7 @@ export function PaymentsScreen({
       </div>
       <section aria-labelledby="new-payment-title" className="summary-panel">
         <h2 id="new-payment-title">Nova conta neste mês</h2>
-        <div className="registration-form">
+        <div className="toolbar">
           <input
             aria-label="Nome da nova conta"
             onChange={(event) => setName(event.target.value)}
@@ -102,7 +102,7 @@ export function PaymentsScreen({
             onChange={(event) => setAmount(event.target.value)}
             value={amount}
           />
-          <button onClick={createAccount} type="button">
+          <button className="primary" onClick={createAccount} type="button">
             Adicionar conta com valor
           </button>
         </div>

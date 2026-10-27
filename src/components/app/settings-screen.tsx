@@ -79,7 +79,7 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
       </div>
       <section className="summary-panel settings-panel">
         {fields.map((field) => (
-          <label key={field.key}>
+          <label className="field" key={field.key}>
             {field.label}
             <input
               aria-label={field.label}
@@ -94,15 +94,17 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
             />
           </label>
         ))}
-        <button onClick={save} type="button">
-          Salvar ajustes
-        </button>
-        <button onClick={() => setIsAdvancing(true)} type="button">
-          Avançar mês
-        </button>
-        <button onClick={() => setIsResetting(true)} type="button">
-          Limpar dados deste navegador
-        </button>
+        <div className="settings-actions">
+          <button className="primary" onClick={save} type="button">
+            Salvar ajustes
+          </button>
+          <button onClick={() => setIsAdvancing(true)} type="button">
+            Avançar mês
+          </button>
+          <button className="danger" onClick={() => setIsResetting(true)} type="button">
+            Limpar dados deste navegador
+          </button>
+        </div>
       </section>
       {isResetting ? (
         <div className="import-dialog-backdrop">
@@ -121,7 +123,7 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
               <button onClick={() => setIsResetting(false)} type="button">
                 Cancelar
               </button>
-              <button onClick={() => void onReset()} type="button">
+              <button className="danger" onClick={() => void onReset()} type="button">
                 Limpar dados
               </button>
             </div>
@@ -145,7 +147,11 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
               <button onClick={() => setIsAdvancing(false)} type="button">
                 Cancelar
               </button>
-              <button onClick={() => void advanceMonth()} type="button">
+              <button
+                className="primary"
+                onClick={() => void advanceMonth()}
+                type="button"
+              >
                 Confirmar avanço
               </button>
             </div>

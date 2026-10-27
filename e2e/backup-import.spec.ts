@@ -319,6 +319,7 @@ test('edits an existing registration without losing its planned value', async ({
   const categoryName = page.getByLabel('Nome da categoria Moradia');
   await categoryName.fill('Casa');
   await categoryName.blur();
+  await page.getByRole('button', { name: 'Contas', exact: true }).click();
   const accountName = page.getByLabel('Nome da conta Aluguel');
   await accountName.fill('Aluguel principal');
   await accountName.blur();
@@ -363,9 +364,7 @@ test('reorders categories from registrations', async ({ page }) => {
     .fill('Lazer');
   await page.getByRole('button', { name: 'Adicionar categoria' }).click();
   await page.getByRole('button', { name: 'Mover Lazer para cima' }).click();
-  await expect(
-    page.locator('.registration-section').first().locator('li').first(),
-  ).toContainText('Lazer');
+  await expect(page.locator('.registration-list input').first()).toHaveValue('Lazer');
 });
 
 test('edits category propagation details', async ({ page }) => {

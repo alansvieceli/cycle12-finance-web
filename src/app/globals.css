@@ -155,7 +155,7 @@ input[type="color"] {
 
 .toolbar input,
 .toolbar select {
-  flex: 1 1 160px;
+  flex: 0 1 240px;
 }
 
 .toolbar input[type="number"] {
@@ -167,6 +167,8 @@ input[type="color"] {
 }
 
 .segmented {
+  margin-inline: 0;
+  min-width: 0;
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -926,6 +928,7 @@ th {
 }
 
 .group-header {
+  margin-bottom: 0;
   align-items: center;
   border-top: 1px solid var(--border);
   color: var(--muted);
@@ -944,7 +947,7 @@ th {
   gap: 8px;
 }
 
-.group-header span::before {
+.group-header span:first-child::before {
   background: var(--dot);
   border-radius: 50%;
   content: "";
