@@ -3,14 +3,16 @@
 import { useState } from 'react';
 import { createBackupContent, parseAndValidateBackupContent } from '@/domain/backup';
 import { calculateSha256 } from '@/domain/backup-crypto';
+import type { FinanceState } from '@/domain/types';
 import { useFinanceWorkspace } from '@/hooks/use-finance-workspace';
 import { WorkspaceShell } from './workspace-shell';
 
 export function WorkspaceBootstrap() {
   const [selectedFileName, setSelectedFileName] = useState<string>();
   const [feedback, setFeedback] = useState<string>();
+  const [isImporting, setIsImporting] = useState(false);
+  const [pendingState, setPendingState] = useState<FinanceState>();
   const {
-    clearState,
     importState,
     lastExportedAt,
     markExported,
@@ -29,6 +31,11 @@ export function WorkspaceBootstrap() {
         await file.text(),
         calculateSha256,
       );
+      if (workspaceState) {
+        setFeedback('Backup validado. Confirme a substituição dos dados atuais.');
+        setPendingState(state);
+        return;
+      }
       await importState(state);
     } catch (error) {
       setFeedback(
@@ -55,15 +62,80 @@ export function WorkspaceBootstrap() {
     await markExported(exportedAt);
   }
 
+  async function replaceWorkspace() {
+    if (!pendingState) return;
+
+    await importState(pendingState);
+    setFeedback(undefined);
+    setIsImporting(false);
+    setPendingState(undefined);
+    setSelectedFileName(undefined);
+  }
+
+  function openImportDialog() {
+    setFeedback(undefined);
+    setIsImporting(true);
+    setPendingState(undefined);
+    setSelectedFileName(undefined);
+  }
+
+  function closeImportDialog() {
+    setFeedback(undefined);
+    setIsImporting(false);
+    setPendingState(undefined);
+    setSelectedFileName(undefined);
+  }
+
   if (workspaceState) {
     return (
-      <WorkspaceShell
-        lastExportedAt={lastExportedAt}
-        onBackup={handleBackup}
-        onImportAgain={clearState}
-        onStateChange={updateState}
-        state={workspaceState}
-      />
+      <>
+        <WorkspaceShell
+          lastExportedAt={lastExportedAt}
+          onBackup={handleBackup}
+          onImportAgain={openImportDialog}
+          onStateChange={updateState}
+          state={workspaceState}
+        />
+        {isImporting ? (
+          <div className="import-dialog-backdrop">
+            <section
+              aria-labelledby="replace-backup-title"
+              aria-modal="true"
+              className="import-dialog"
+              role="dialog"
+            >
+              <h2 id="replace-backup-title">Substituir backup</h2>
+              <p>
+                Se você confirmar, os dados locais atuais serão substituídos pelo backup
+                selecionado.
+              </p>
+              <label className="file-picker">
+                <input
+                  accept=".c12f"
+                  className="file-picker-input"
+                  onChange={(event) => handleFileSelection(event.target.files?.[0])}
+                  type="file"
+                />
+                Selecionar arquivo .c12f
+              </label>
+              {selectedFileName ? <p>Arquivo selecionado: {selectedFileName}</p> : null}
+              {feedback ? <p aria-live="polite">{feedback}</p> : null}
+              <div className="dialog-actions">
+                <button onClick={closeImportDialog} type="button">
+                  Cancelar
+                </button>
+                <button
+                  disabled={!pendingState}
+                  onClick={replaceWorkspace}
+                  type="button"
+                >
+                  Substituir dados atuais
+                </button>
+              </div>
+            </section>
+          </div>
+        ) : null}
+      </>
     );
   }
 

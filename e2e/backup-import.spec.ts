@@ -67,6 +67,29 @@ test('updates a current-month payment and persists the Summary state', async ({
   ).toBeVisible();
 });
 
+test('keeps local work until a replacement import is confirmed', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-atual.c12f',
+  });
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Importar' }).click();
+  await expect(page.getByRole('dialog', { name: 'Substituir backup' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup(6000)),
+    mimeType: 'application/json',
+    name: 'backup-novo.c12f',
+  });
+  await page.getByRole('button', { name: 'Substituir dados atuais' }).click();
+
+  await expect(page.getByText('R$ 4.800,00')).toBeVisible();
+});
+
 test('downloads a new compatible backup from the workspace', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
@@ -96,6 +119,7 @@ test('downloads a new compatible backup from the workspace', async ({ page }) =>
     mimeType: 'application/json',
     name: backup.suggestedFilename(),
   });
+  await page.getByRole('button', { name: 'Substituir dados atuais' }).click();
   await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
 });
 
@@ -131,7 +155,7 @@ test('rejects a backup modified after its integrity hash', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Resumo' })).not.toBeVisible();
 });
 
-function createValidBackup(): string {
+function createValidBackup(monthlySalary = 5000): string {
   const payload = {
     app: { name: 'Cycle12 Finance', storageVersion: 2 },
     data: {
@@ -156,7 +180,7 @@ function createValidBackup(): string {
         commitmentGoal: 70,
         commitmentWarningThreshold: 70,
         currentMonthExtraBalance: 0,
-        monthlySalary: 5000,
+        monthlySalary,
         summaryVisibleMonthCount: 12,
         windowStartMonth: 10,
         windowStartYear: 2026,
