@@ -39,6 +39,19 @@ export function deleteCategory(state: FinanceState, categoryId: string): Finance
   };
 }
 
+export function updateCategory(
+  state: FinanceState,
+  categoryId: string,
+  updates: Pick<Category, 'name' | 'propagation'>,
+): FinanceState {
+  return {
+    ...state,
+    categories: state.categories.map((category) =>
+      category.id === categoryId ? { ...category, ...updates } : category,
+    ),
+  };
+}
+
 export function addAccount(
   state: FinanceState,
   account: Pick<AccountItem, 'categoryId' | 'dueDay' | 'id' | 'name'>,
@@ -65,6 +78,19 @@ export function deleteAccount(state: FinanceState, accountId: string): FinanceSt
   };
 }
 
+export function updateAccount(
+  state: FinanceState,
+  accountId: string,
+  updates: Pick<AccountItem, 'categoryId' | 'dueDay' | 'name'>,
+): FinanceState {
+  return {
+    ...state,
+    accountItems: state.accountItems.map((account) =>
+      account.id === accountId ? { ...account, ...updates } : account,
+    ),
+  };
+}
+
 export function addSubscription(
   state: FinanceState,
   subscription: Subscription,
@@ -80,6 +106,21 @@ export function deleteSubscription(
     ...state,
     subscriptions: state.subscriptions.filter(
       (subscription) => subscription.id !== subscriptionId,
+    ),
+  };
+}
+
+export function updateSubscription(
+  state: FinanceState,
+  subscriptionId: string,
+  updates: Pick<Subscription, 'amount' | 'name' | 'tag'>,
+): FinanceState {
+  return {
+    ...state,
+    subscriptions: state.subscriptions.map((subscription) =>
+      subscription.id === subscriptionId
+        ? { ...subscription, ...updates }
+        : subscription,
     ),
   };
 }

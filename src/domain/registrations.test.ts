@@ -6,6 +6,9 @@ import {
   deleteAccount,
   deleteCategory,
   deleteSubscription,
+  updateAccount,
+  updateCategory,
+  updateSubscription,
 } from './registrations';
 import type { FinanceState } from './types';
 
@@ -77,4 +80,48 @@ test('adds accounts and subscriptions and removes their own data', () => {
     tag: 'Lazer',
   });
   expect(deleteSubscription(withSubscription, 'streaming').subscriptions).toEqual([]);
+});
+
+test('updates registrations without removing their referenced finance data', () => {
+  const updatedCategory = updateCategory(state, 'home', {
+    name: 'Casa',
+    propagation: 'fixed',
+  });
+  expect(updatedCategory.categories[0]).toMatchObject({
+    id: 'home',
+    name: 'Casa',
+    propagation: 'fixed',
+    sortOrder: 1,
+  });
+  expect(updatedCategory.monthlyValues).toEqual(state.monthlyValues);
+
+  const updatedAccount = updateAccount(state, 'rent', {
+    categoryId: 'home',
+    dueDay: 10,
+    name: 'Aluguel atualizado',
+  });
+  expect(updatedAccount.accountItems[0]).toMatchObject({
+    id: 'rent',
+    dueDay: 10,
+    name: 'Aluguel atualizado',
+  });
+  expect(updatedAccount.paymentStatuses).toEqual(state.paymentStatuses);
+
+  const withSubscription = addSubscription(state, {
+    amount: 49.9,
+    id: 'streaming',
+    name: 'Streaming',
+  });
+  expect(
+    updateSubscription(withSubscription, 'streaming', {
+      amount: 59.9,
+      name: 'Vídeo',
+      tag: 'Lazer',
+    }).subscriptions,
+  ).toContainEqual({
+    amount: 59.9,
+    id: 'streaming',
+    name: 'Vídeo',
+    tag: 'Lazer',
+  });
 });

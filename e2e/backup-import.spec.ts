@@ -178,6 +178,27 @@ test('creates registrations and persists them after reload', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Excluir Lazer' })).toBeVisible();
 });
 
+test('edits an existing registration without losing its planned value', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-editar-cadastro.c12f',
+  });
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  const categoryName = page.getByLabel('Nome da categoria Moradia');
+  await categoryName.fill('Casa');
+  await categoryName.blur();
+  const accountName = page.getByLabel('Nome da conta Aluguel');
+  await accountName.fill('Aluguel principal');
+  await accountName.blur();
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  await expect(page.locator('select').first()).toHaveText('Aluguel principal');
+  await expect(page.getByLabel('Valor de Out/2026')).toHaveValue('1.200,00');
+});
+
 test('updates finance settings and reflects salary in the Summary', async ({
   page,
 }) => {
