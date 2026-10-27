@@ -1,7 +1,10 @@
+'use client';
+
+import { useState } from 'react';
 import { toggleAccountPayment } from '@/domain/calculations';
 import {
-  currencyFormatter,
   formatMonthLabel,
+  maskCurrency,
   percentageFormatter,
 } from '@/domain/formatters';
 import { buildSummaryData } from '@/domain/summary-data';
@@ -24,6 +27,7 @@ export function WorkspaceShell({
   onStateChange,
   state,
 }: WorkspaceShellProps) {
+  const [valuesHidden, setValuesHidden] = useState(false);
   const summary = buildSummaryData(state);
   const categoryNames = new Map(
     state.categories.map((category) => [category.id, category.name]),
@@ -36,6 +40,7 @@ export function WorkspaceShell({
     ...summary.categoryData.map((category) => category.value),
     1,
   );
+  const formatCurrency = (value: number) => maskCurrency(value, valuesHidden);
 
   function togglePayment(accountItemId: string) {
     return onStateChange((currentState) => ({
@@ -79,6 +84,13 @@ export function WorkspaceShell({
             <button onClick={onBackup} type="button">
               Fazer backup
             </button>
+            <button
+              aria-label={valuesHidden ? 'Mostrar valores' : 'Ocultar valores'}
+              onClick={() => setValuesHidden((current) => !current)}
+              type="button"
+            >
+              {valuesHidden ? 'Mostrar valores' : 'Ocultar valores'}
+            </button>
           </div>
         </header>
         <div className="workspace-main" id="resumo">
@@ -92,11 +104,11 @@ export function WorkspaceShell({
             <div>
               <dt>Saldo do mês</dt>
               <dd className={summary.balance < 0 ? 'negative' : 'positive'}>
-                {currencyFormatter.format(summary.balance)}
+                {formatCurrency(summary.balance)}
               </dd>
               <small>
-                Receitas {currencyFormatter.format(summary.availableIncome)} · Despesas{' '}
-                {currencyFormatter.format(summary.totalExpenses)}
+                Receitas {formatCurrency(summary.availableIncome)} · Despesas{' '}
+                {formatCurrency(summary.totalExpenses)}
               </small>
             </div>
             <div>
@@ -111,7 +123,7 @@ export function WorkspaceShell({
             <div>
               <dt>Pago</dt>
               <dd className="positive">
-                {currencyFormatter.format(summary.paymentSummary.totalPaid)}
+                {formatCurrency(summary.paymentSummary.totalPaid)}
               </dd>
               <small>
                 {summary.accounts.filter((account) => account.isPaid).length} de{' '}
@@ -121,7 +133,7 @@ export function WorkspaceShell({
             <div>
               <dt>Pendente</dt>
               <dd className="negative">
-                {currencyFormatter.format(summary.paymentSummary.totalPending)}
+                {formatCurrency(summary.paymentSummary.totalPending)}
               </dd>
               <small>
                 {summary.accounts.filter((account) => !account.isPaid).length} de{' '}
@@ -136,7 +148,7 @@ export function WorkspaceShell({
                 {summary.expenseData.map((month) => (
                   <li key={month.key}>
                     <span>{month.label}</span>
-                    <strong>{currencyFormatter.format(month.value)}</strong>
+                    <strong>{formatCurrency(month.value)}</strong>
                     <i
                       style={{
                         height: `${Math.max((month.value / maximumExpense) * 100, 3)}%`,
@@ -163,7 +175,7 @@ export function WorkspaceShell({
                           }}
                         />
                       </i>
-                      <strong>{currencyFormatter.format(category.value)}</strong>
+                      <strong>{formatCurrency(category.value)}</strong>
                     </li>
                   ))
                 )}
@@ -197,7 +209,7 @@ export function WorkspaceShell({
                         {categoryNames.get(account.categoryId) ?? 'Sem categoria'}
                       </td>
                       <td>Dia {account.dueDay}</td>
-                      <td>{currencyFormatter.format(account.amount)}</td>
+                      <td>{formatCurrency(account.amount)}</td>
                       <td>
                         <button
                           aria-label={`${account.isPaid ? 'Marcar' : 'Marcar'} ${account.name} como ${account.isPaid ? 'pendente' : 'pago'}`}

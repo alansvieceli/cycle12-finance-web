@@ -67,6 +67,19 @@ test('updates a current-month payment and persists the Summary state', async ({
   ).toBeVisible();
 });
 
+test('masks values for the current browser session', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-mascarado.c12f',
+  });
+
+  await page.getByRole('button', { name: 'Ocultar valores' }).click();
+  await expect(page.getByText('R$ ••••').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mostrar valores' })).toBeVisible();
+});
+
 test('keeps local work until a replacement import is confirmed', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
