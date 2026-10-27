@@ -67,6 +67,24 @@ test('updates a current-month payment and persists the Summary state', async ({
   ).toBeVisible();
 });
 
+test('tracks paid and reviewed accounts in contextual payments', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-pagamentos-contextual.c12f',
+  });
+
+  await page.getByRole('button', { name: 'Ver pagamentos' }).click();
+  await expect(page.getByRole('heading', { name: 'Pagamentos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Marcar Aluguel como pago' }).click();
+  await page.getByRole('button', { name: 'Marcar Aluguel como revisado' }).click();
+  await expect(page.getByText('Pago')).toBeVisible();
+  await expect(page.getByText('Revisado')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar ao resumo' }).click();
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+});
+
 test('masks values for the current browser session', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({

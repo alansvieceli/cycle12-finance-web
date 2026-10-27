@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { toggleAccountPayment } from '@/domain/calculations';
+import { toggleAccountPayment, toggleAccountReview } from '@/domain/calculations';
 import {
   formatMonthLabel,
   maskCurrency,
@@ -10,6 +10,7 @@ import {
 import { buildSummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
 import { ChartsScreen } from './charts-screen';
+import { PaymentsScreen } from './payments-screen';
 import { PlanningScreen } from './planning-screen';
 import { RegistrationsScreen } from './registrations-screen';
 import { SettingsScreen } from './settings-screen';
@@ -34,7 +35,7 @@ export function WorkspaceShell({
   state,
 }: WorkspaceShellProps) {
   const [activeView, setActiveView] = useState<
-    'summary' | 'charts' | 'planning' | 'registrations' | 'settings'
+    'summary' | 'charts' | 'planning' | 'registrations' | 'settings' | 'payments'
   >('summary');
   const [valuesHidden, setValuesHidden] = useState(false);
   const summary = buildSummaryData(state);
@@ -55,6 +56,17 @@ export function WorkspaceShell({
     return onStateChange((currentState) => ({
       ...currentState,
       paymentStatuses: toggleAccountPayment(
+        currentState.paymentStatuses,
+        accountItemId,
+        summary.currentMonth,
+      ),
+    }));
+  }
+
+  function toggleReview(accountItemId: string) {
+    return onStateChange((currentState) => ({
+      ...currentState,
+      paymentStatuses: toggleAccountReview(
         currentState.paymentStatuses,
         accountItemId,
         summary.currentMonth,
@@ -132,6 +144,15 @@ export function WorkspaceShell({
         </header>
         {activeView === 'charts' ? (
           <ChartsScreen state={state} valuesHidden={valuesHidden} />
+        ) : activeView === 'payments' ? (
+          <PaymentsScreen
+            onBack={() => setActiveView('summary')}
+            onTogglePayment={(accountItemId) => void togglePayment(accountItemId)}
+            onToggleReview={(accountItemId) => void toggleReview(accountItemId)}
+            state={state}
+            summary={summary}
+            valuesHidden={valuesHidden}
+          />
         ) : activeView === 'planning' ? (
           <PlanningScreen
             onStateChange={onStateChange}
@@ -287,6 +308,9 @@ export function WorkspaceShell({
                 </table>
               </div>
             </section>
+            <button onClick={() => setActiveView('payments')} type="button">
+              Ver pagamentos
+            </button>
           </div>
         )}
       </section>
