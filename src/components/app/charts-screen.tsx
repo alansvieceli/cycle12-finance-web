@@ -23,7 +23,7 @@ import type { FinanceState } from '@/domain/types';
 
 type ChartsScreenProps = { state: FinanceState; valuesHidden: boolean };
 type Formatter = (value: number | null) => string;
-type Point = { color?: string; label: string; value: number };
+type Point = { color?: string; key: string; label: string; value: number };
 
 export function ChartsScreen({ state, valuesHidden }: ChartsScreenProps) {
   const months = createProjectionMonths(
@@ -43,11 +43,10 @@ export function ChartsScreen({ state, valuesHidden }: ChartsScreenProps) {
   const goal = state.settings.commitmentGoal;
   const formatCurrency: Formatter = (value) =>
     value === null ? '—' : maskCurrency(value, valuesHidden);
-  const commitmentScale = Math.max(
-    ...commitment.map((point) => point.percentage ?? 0),
-    goal / 100,
-    0.01,
-  );
+  // 10% headroom keeps the goal marker inside the track when it is the largest value.
+  const commitmentScale =
+    1.1 *
+    Math.max(...commitment.map((point) => point.percentage ?? 0), goal / 100, 0.01);
 
   return (
     <div className="workspace-main charts-main">
@@ -104,7 +103,10 @@ export function ChartsScreen({ state, valuesHidden }: ChartsScreenProps) {
           <DivergingList formatValue={formatCurrency} points={balance} />
         </ChartPanel>
         <ChartPanel title="Gastos por categoria">
-          <BarList formatValue={formatCurrency} points={categories} />
+          <BarList
+            formatValue={formatCurrency}
+            points={categories.map((point) => ({ ...point, key: point.categoryId }))}
+          />
         </ChartPanel>
         <ChartPanel title="Assinaturas por grupo">
           <dl className="chart-stats">
@@ -119,7 +121,13 @@ export function ChartsScreen({ state, valuesHidden }: ChartsScreenProps) {
               </dd>
             </div>
           </dl>
-          <DonutChart formatValue={formatCurrency} points={subscriptionGroups} />
+          <DonutChart
+            formatValue={formatCurrency}
+            points={subscriptionGroups.map((point) => ({
+              ...point,
+              key: point.categoryId,
+            }))}
+          />
           <p className="chart-legend">
             {salaryShare === null
               ? 'Defina o salário em Ajustes para ver o peso no salário.'
@@ -134,7 +142,10 @@ export function ChartsScreen({ state, valuesHidden }: ChartsScreenProps) {
             <dd>{formatCurrency(monthlyTotal)}</dd>
           </div>
         </dl>
-        <DonutChart formatValue={formatCurrency} points={subscriptions} />
+        <DonutChart
+          formatValue={formatCurrency}
+          points={subscriptions.map((point) => ({ ...point, key: point.categoryId }))}
+        />
       </ChartPanel>
     </div>
   );
@@ -157,7 +168,7 @@ function BarList({ formatValue, points }: ListProps) {
   return (
     <ul className="bar-list">
       {points.map((point) => (
-        <li key={point.label}>
+        <li key={point.key}>
           <span
             className="bar-label dotted"
             style={{ '--dot': point.color } as CSSProperties}
@@ -186,7 +197,7 @@ function DivergingList({ formatValue, points }: ListProps) {
   return (
     <ul aria-label="Gráfico de Saldo mensal" className="bar-list">
       {points.map((point) => (
-        <li key={point.label}>
+        <li key={point.key}>
           <span className="bar-label">{point.label}</span>
           <i className="bar-track diverging">
             <b
@@ -224,7 +235,7 @@ function DonutChart({ formatValue, points }: DonutProps) {
       />
       <ul className="donut-legend">
         {points.map((point) => (
-          <li key={point.label} style={{ '--dot': point.color } as CSSProperties}>
+          <li key={point.key} style={{ '--dot': point.color } as CSSProperties}>
             <span>{point.label}</span>
             <strong>{formatValue(point.value)}</strong>
           </li>

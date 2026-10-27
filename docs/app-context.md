@@ -38,3 +38,16 @@ restore.
 - Next.js and TypeScript.
 - Browser platform APIs for local persistence and file import/export.
 - No server-side finance data handling.
+
+## Screens
+
+- Resumo: KPIs, income allocation, spending trend, history bars (spent versus
+  received, balance at the end), projection columns, category bars and the
+  month's accounts table with a shortcut to Pagamentos.
+- Gráficos: commitment bars with the goal marker, a diverging balance chart with
+  period totals, category bars, and subscription donuts (by group and by
+  subscription) with monthly/yearly totals and salary share.
+- Planejar: account selector, adjustment, pasted value list, the 12 month grid
+  and a `Total dos 12 meses` footer.
+- Cadastros: segmented `Categorias | Contas | Assinaturas`; subscriptions are
+  grouped by tag with a group total.
