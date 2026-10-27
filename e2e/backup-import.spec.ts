@@ -216,6 +216,29 @@ test('edits an existing registration without losing its planned value', async ({
   await expect(page.getByLabel('Valor de Out/2026')).toHaveValue('1.200,00');
 });
 
+test('requires confirmation before deleting a registration', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-excluir-cadastro.c12f',
+  });
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await page.getByRole('button', { name: 'Excluir Moradia' }).click();
+  await expect(page.getByRole('dialog', { name: 'Excluir categoria' })).toBeVisible();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('button', { name: 'Excluir Moradia' })).toBeVisible();
+  await page.getByRole('button', { name: 'Excluir Moradia' }).click();
+  await page.getByRole('button', { name: 'Confirmar exclusão' }).click();
+  await expect(
+    page.getByText('Cadastre uma conta para começar a planejar.'),
+  ).not.toBeVisible();
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  await expect(
+    page.getByText('Cadastre uma conta para começar a planejar.'),
+  ).toBeVisible();
+});
+
 test('updates finance settings and reflects salary in the Summary', async ({
   page,
 }) => {

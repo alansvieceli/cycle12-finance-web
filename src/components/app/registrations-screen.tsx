@@ -22,6 +22,12 @@ type RegistrationsScreenProps = {
   state: FinanceState;
 };
 
+type PendingDeletion = {
+  id: string;
+  kind: 'account' | 'category' | 'subscription';
+  name: string;
+};
+
 export function RegistrationsScreen({
   onStateChange,
   state,
@@ -35,6 +41,7 @@ export function RegistrationsScreen({
   const [subscriptionName, setSubscriptionName] = useState('');
   const [subscriptionAmount, setSubscriptionAmount] = useState('');
   const [subscriptionTag, setSubscriptionTag] = useState('');
+  const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion>();
 
   function createCategory() {
     const name = categoryName.trim();
@@ -106,6 +113,17 @@ export function RegistrationsScreen({
       });
   }
 
+  function confirmDeletion() {
+    if (!pendingDeletion) return;
+    const { id, kind } = pendingDeletion;
+    void onStateChange((current) => {
+      if (kind === 'category') return deleteCategory(current, id);
+      if (kind === 'account') return deleteAccount(current, id);
+      return deleteSubscription(current, id);
+    });
+    setPendingDeletion(undefined);
+  }
+
   return (
     <div className="workspace-main registrations-main">
       <div className="summary-heading">
@@ -156,7 +174,11 @@ export function RegistrationsScreen({
               </select>
               <button
                 onClick={() =>
-                  void onStateChange((current) => deleteCategory(current, category.id))
+                  setPendingDeletion({
+                    id: category.id,
+                    kind: 'category',
+                    name: category.name,
+                  })
                 }
                 type="button"
               >
@@ -252,7 +274,11 @@ export function RegistrationsScreen({
               />
               <button
                 onClick={() =>
-                  void onStateChange((current) => deleteAccount(current, account.id))
+                  setPendingDeletion({
+                    id: account.id,
+                    kind: 'account',
+                    name: account.name,
+                  })
                 }
                 type="button"
               >
@@ -346,9 +372,11 @@ export function RegistrationsScreen({
               />
               <button
                 onClick={() =>
-                  void onStateChange((current) =>
-                    deleteSubscription(current, subscription.id),
-                  )
+                  setPendingDeletion({
+                    id: subscription.id,
+                    kind: 'subscription',
+                    name: subscription.name,
+                  })
                 }
                 type="button"
               >
@@ -358,6 +386,40 @@ export function RegistrationsScreen({
           ))}
         </ul>
       </section>
+      {pendingDeletion ? (
+        <div className="import-dialog-backdrop">
+          <section
+            aria-labelledby="delete-registration-title"
+            aria-modal="true"
+            className="import-dialog"
+            role="dialog"
+          >
+            <h2 id="delete-registration-title">
+              Excluir {getDeletionLabel(pendingDeletion.kind)}
+            </h2>
+            <p>
+              Excluir “{pendingDeletion.name}”
+              {pendingDeletion.kind === 'category'
+                ? ' também remove as contas, os valores mensais e os pagamentos desta categoria.'
+                : '?'}
+            </p>
+            <div className="dialog-actions">
+              <button onClick={() => setPendingDeletion(undefined)} type="button">
+                Cancelar
+              </button>
+              <button onClick={confirmDeletion} type="button">
+                Confirmar exclusão
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
+}
+
+function getDeletionLabel(kind: PendingDeletion['kind']) {
+  if (kind === 'category') return 'categoria';
+  if (kind === 'account') return 'conta';
+  return 'assinatura';
 }
