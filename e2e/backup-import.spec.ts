@@ -312,6 +312,20 @@ test('edits category propagation details', async ({ page }) => {
   await expect(page.getByLabel('Fim do parcelamento Moradia')).toHaveValue('2027-02');
 });
 
+test('persists a category color', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-cor-categoria.c12f',
+  });
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await page.getByLabel('Cor da categoria Moradia').fill('#112233');
+  await page.reload();
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await expect(page.getByLabel('Cor da categoria Moradia')).toHaveValue('#112233');
+});
+
 test('updates finance settings and reflects salary in the Summary', async ({
   page,
 }) => {

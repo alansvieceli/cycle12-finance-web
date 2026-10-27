@@ -29,9 +29,9 @@
 
 **Files:** `src/domain/registrations.ts`, `src/components/app/registrations-screen.tsx`, tests and `e2e/backup-import.spec.ts`.
 
-- [ ] Write failing unit/E2E tests for category color/installment end date and account/subscription ordering.
-- [ ] Implement minimal immutable mutations and desktop controls.
-- [ ] Verify focused tests, full unit suite, and commit.
+- [x] Write failing unit/E2E tests for category color/installment end date and account/subscription ordering.
+- [x] Implement minimal immutable mutations and desktop controls.
+- [x] Verify focused tests, full unit suite, and commit.
 
 ### Task 2: Complete Summary history and indicators
 

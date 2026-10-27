@@ -151,6 +151,24 @@ export function RegistrationsScreen({
                 defaultValue={category.name}
                 onBlur={(event) => changeCategoryName(category.id, event.target.value)}
               />
+              <input
+                aria-label={`Cor da categoria ${category.name}`}
+                onChange={(event) =>
+                  void onStateChange((current) => {
+                    const currentCategory = current.categories.find(
+                      (item) => item.id === category.id,
+                    );
+                    return currentCategory
+                      ? updateCategory(current, category.id, {
+                          ...currentCategory,
+                          color: event.target.value,
+                        })
+                      : current;
+                  })
+                }
+                type="color"
+                value={category.color ?? '#f97316'}
+              />
               <select
                 aria-label={`Propagação da categoria ${category.name}`}
                 defaultValue={category.propagation}
