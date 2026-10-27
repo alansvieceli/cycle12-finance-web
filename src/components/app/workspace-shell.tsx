@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { toggleAccountPayment, toggleAccountReview } from '@/domain/calculations';
 import {
   formatMonthLabel,
@@ -177,7 +177,7 @@ export function WorkspaceShell({
             <button onClick={onImportAgain} type="button">
               Importar
             </button>
-            <button onClick={onBackup} type="button">
+            <button className="primary" onClick={onBackup} type="button">
               Fazer backup
             </button>
             <button
@@ -333,14 +333,15 @@ export function WorkspaceShell({
             </div>
             <section aria-labelledby="extra-income-title" className="summary-panel">
               <h2 id="extra-income-title">Renda extra do mês</h2>
-              <div className="registration-form">
+              <div className="toolbar">
                 <input
                   aria-label="Renda extra do mês"
                   inputMode="decimal"
                   onChange={(event) => setExtraIncome(event.target.value)}
+                  style={{ flex: '0 1 220px' }}
                   value={extraIncome}
                 />
-                <button onClick={saveExtraIncome} type="button">
+                <button className="primary" onClick={saveExtraIncome} type="button">
                   Salvar renda extra
                 </button>
               </div>
@@ -350,18 +351,31 @@ export function WorkspaceShell({
               {state.monthHistory.length === 0 ? (
                 <p className="empty-chart">Nenhum mês registrado ainda.</p>
               ) : (
-                <ul className="category-chart">
-                  {state.monthHistory.map((entry) => (
-                    <li key={`${entry.year}-${entry.month}`}>
-                      <span>{formatMonthLabel(entry.year, entry.month)}</span>
-                      <i>
-                        <b style={{ background: '#6ea8ff', width: '100%' }} />
-                      </i>
-                      <strong>
-                        {formatCurrency(entry.totalIncome - entry.totalExpenses)}
-                      </strong>
-                    </li>
-                  ))}
+                <ul className="bar-list">
+                  {state.monthHistory.map((entry) => {
+                    const balance = entry.totalIncome - entry.totalExpenses;
+                    const scale = Math.max(entry.totalIncome, entry.totalExpenses, 1);
+                    return (
+                      <li key={`${entry.year}-${entry.month}`}>
+                        <span className="bar-label">
+                          {formatMonthLabel(entry.year, entry.month)}
+                        </span>
+                        <i className="bar-track">
+                          <b
+                            className="bar-fill"
+                            style={{ width: `${(entry.totalExpenses / scale) * 100}%` }}
+                          />
+                        </i>
+                        <strong className={balance < 0 ? 'negative' : 'positive'}>
+                          {formatCurrency(balance)}
+                        </strong>
+                        <small className="bar-detail">
+                          Recebido {formatCurrency(entry.totalIncome)} · Gasto{' '}
+                          {formatCurrency(entry.totalExpenses)}
+                        </small>
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
             </section>
@@ -371,28 +385,36 @@ export function WorkspaceShell({
                 <ul className="projection-chart">
                   {summary.expenseData.map((month) => (
                     <li key={month.key}>
-                      <span>{month.label}</span>
                       <strong>{formatCurrency(month.value)}</strong>
-                      <i
-                        style={{
-                          height: `${Math.max((month.value / maximumExpense) * 100, 3)}%`,
-                        }}
-                      />
+                      <span className="bar-column">
+                        <i
+                          style={{
+                            height: `${Math.max((month.value / maximumExpense) * 100, 3)}%`,
+                          }}
+                        />
+                      </span>
+                      <span>{month.label}</span>
                     </li>
                   ))}
                 </ul>
               </section>
               <section aria-labelledby="categories-title" className="summary-panel">
                 <h2 id="categories-title">Gastos por categoria</h2>
-                <ul className="category-chart">
-                  {summary.categoryData.length === 0 ? (
-                    <li>Nenhum gasto planejado neste mês.</li>
-                  ) : (
-                    summary.categoryData.map((category) => (
+                {summary.categoryData.length === 0 ? (
+                  <p className="empty-chart">Nenhum gasto planejado neste mês.</p>
+                ) : (
+                  <ul className="bar-list">
+                    {summary.categoryData.map((category) => (
                       <li key={category.categoryId}>
-                        <span>{category.label}</span>
-                        <i>
+                        <span
+                          className="bar-label dotted"
+                          style={{ '--dot': category.color } as CSSProperties}
+                        >
+                          {category.label}
+                        </span>
+                        <i className="bar-track">
                           <b
+                            className="bar-fill"
                             style={{
                               background: category.color,
                               width: `${(category.value / maximumCategory) * 100}%`,
@@ -401,9 +423,9 @@ export function WorkspaceShell({
                         </i>
                         <strong>{formatCurrency(category.value)}</strong>
                       </li>
-                    ))
-                  )}
-                </ul>
+                    ))}
+                  </ul>
+                )}
               </section>
             </div>
             <section
@@ -412,7 +434,14 @@ export function WorkspaceShell({
             >
               <div className="panel-heading">
                 <h2 id="accounts-title">Contas do mês</h2>
-                <span>{state.accountItems.length} contas</span>
+                <span>{summary.accounts.length} contas</span>
+                <button
+                  className="primary"
+                  onClick={() => setActiveView('payments')}
+                  type="button"
+                >
+                  Ver pagamentos
+                </button>
               </div>
               <div className="table-scroll">
                 <table>
@@ -454,9 +483,6 @@ export function WorkspaceShell({
                 </table>
               </div>
             </section>
-            <button onClick={() => setActiveView('payments')} type="button">
-              Ver pagamentos
-            </button>
           </div>
         )}
       </section>

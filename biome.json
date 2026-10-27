@@ -12,7 +12,7 @@
   "linter": {
     "enabled": true,
     "domains": { "project": "recommended", "react": "recommended" },
-    "rules": { "preset": "recommended" }
+    "rules": { "preset": "recommended", "style": { "noDescendingSpecificity": "off" } }
   },
   "javascript": {
     "formatter": {
