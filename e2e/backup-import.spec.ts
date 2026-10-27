@@ -595,3 +595,28 @@ function sortCanonicalValue(value: unknown): unknown {
       return result;
     }, {});
 }
+
+test('switches registration sections and groups new subscriptions by tag', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-assinaturas.c12f',
+  });
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await expect(page.getByRole('heading', { name: 'Categorias' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Contas' })).toBeHidden();
+
+  await page.getByRole('button', { name: 'Assinaturas', exact: true }).click();
+  await page.getByLabel('Nome da assinatura', { exact: true }).fill('Netflix');
+  await page.getByLabel('Valor da assinatura', { exact: true }).fill('39,90');
+  await page.getByLabel('Grupo da assinatura', { exact: true }).fill('Streaming');
+  await page.getByRole('button', { name: 'Adicionar assinatura' }).click();
+  await expect(page.getByRole('heading', { name: 'Streaming' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Excluir Netflix' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  await expect(page.getByText('Total dos 12 meses')).toBeVisible();
+});
