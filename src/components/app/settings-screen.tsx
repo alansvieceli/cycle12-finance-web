@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { FinanceSettings, FinanceState } from '@/domain/types';
+import { advanceWindow, getNextWindowStart } from '@/domain/window-advance';
 
 type SettingsScreenProps = {
   onStateChange: (
@@ -42,6 +43,7 @@ const fields: {
 
 export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreenProps) {
   const [isResetting, setIsResetting] = useState(false);
+  const [isAdvancing, setIsAdvancing] = useState(false);
   const [values, setValues] = useState(() =>
     Object.fromEntries(
       fields.map((field) => [field.key, String(state.settings[field.key])]),
@@ -59,6 +61,14 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
       );
     }
     void onStateChange((current) => ({ ...current, settings }));
+  }
+
+  async function advanceMonth() {
+    await onStateChange((current) => {
+      const next = getNextWindowStart(current);
+      return advanceWindow(current, next.year, next.month);
+    });
+    setIsAdvancing(false);
   }
 
   return (
@@ -87,6 +97,9 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
         <button onClick={save} type="button">
           Salvar ajustes
         </button>
+        <button onClick={() => setIsAdvancing(true)} type="button">
+          Avançar mês
+        </button>
         <button onClick={() => setIsResetting(true)} type="button">
           Limpar dados deste navegador
         </button>
@@ -110,6 +123,30 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
               </button>
               <button onClick={() => void onReset()} type="button">
                 Limpar dados
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
+      {isAdvancing ? (
+        <div className="import-dialog-backdrop">
+          <section
+            aria-labelledby="advance-title"
+            aria-modal="true"
+            className="import-dialog"
+            role="dialog"
+          >
+            <h2 id="advance-title">Avançar mês</h2>
+            <p>
+              O mês atual irá para o histórico e pagamentos pendentes serão removidos
+              dele.
+            </p>
+            <div className="dialog-actions">
+              <button onClick={() => setIsAdvancing(false)} type="button">
+                Cancelar
+              </button>
+              <button onClick={() => void advanceMonth()} type="button">
+                Confirmar avanço
               </button>
             </div>
           </section>

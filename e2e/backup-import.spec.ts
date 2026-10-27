@@ -132,13 +132,11 @@ test('applies a planning adjustment over installments', async ({ page }) => {
 
 test('imports a pasted monthly value list', async ({ page }) => {
   await page.goto('/');
-  await page
-    .getByLabel('Selecionar arquivo .c12f')
-    .setInputFiles({
-      buffer: Buffer.from(createValidBackup()),
-      mimeType: 'application/json',
-      name: 'backup-lista.c12f',
-    });
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-lista.c12f',
+  });
   await page.getByRole('button', { name: 'Planejar' }).click();
   await page.getByLabel('Lista de valores').fill('1500\n250');
   await page.getByRole('button', { name: 'Importar lista' }).click();
@@ -178,6 +176,21 @@ test('updates finance settings and reflects salary in the Summary', async ({
   await expect(page.getByText('R$ 4.800,00').first()).toBeVisible();
   await page.reload();
   await expect(page.getByText('R$ 4.800,00').first()).toBeVisible();
+});
+
+test('advances the rolling finance window after confirmation', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-avanco.c12f',
+  });
+  await page.getByRole('button', { name: 'Ajustes' }).click();
+  await page.getByRole('button', { name: 'Avançar mês' }).click();
+  await expect(page.getByRole('dialog', { name: 'Avançar mês' })).toBeVisible();
+  await page.getByRole('button', { name: 'Confirmar avanço' }).click();
+  await page.getByRole('button', { name: 'Resumo' }).click();
+  await expect(page.getByText('Nov/2026')).toBeVisible();
 });
 
 test('resets browser data only after confirmation', async ({ page }) => {
