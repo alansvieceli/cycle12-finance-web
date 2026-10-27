@@ -5,6 +5,7 @@ import {
   formatMonthLabel,
   maskCurrency,
 } from '@/domain/formatters';
+import { parseMonthlyValueList } from '@/domain/monthly-value-list';
 import { adjustMonthlyValue, setMonthlyValueAmount } from '@/domain/monthly-values';
 import { sortAccountItems } from '@/domain/sorting';
 import type { FinanceState } from '@/domain/types';
@@ -26,6 +27,8 @@ export function PlanningScreen({
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
   const [adjustment, setAdjustment] = useState('');
   const [installments, setInstallments] = useState('1');
+  const [valueList, setValueList] = useState('');
+  const [listError, setListError] = useState('');
   const months = createProjectionMonths(
     new Date(state.settings.windowStartYear, state.settings.windowStartMonth - 1, 1),
     12,
@@ -62,6 +65,24 @@ export function PlanningScreen({
       ),
     }));
     setAdjustment('');
+  }
+
+  function importValueList() {
+    const parsed = parseMonthlyValueList(valueList, months);
+    if (!account || !parsed.ok) {
+      setListError('Informe uma linha válida para cada valor.');
+      return;
+    }
+    void onStateChange((current) => ({
+      ...current,
+      monthlyValues: parsed.entries.reduce(
+        (values, entry) =>
+          setMonthlyValueAmount(values, account.id, entry, entry.amount),
+        current.monthlyValues,
+      ),
+    }));
+    setListError('');
+    setValueList('');
   }
 
   return (
@@ -111,6 +132,20 @@ export function PlanningScreen({
             <button onClick={() => applyAdjustment('subtract')} type="button">
               Subtrair ajuste
             </button>
+          </div>
+          <div className="bulk-values">
+            <label>
+              Lista de valores, um por linha
+              <textarea
+                aria-label="Lista de valores"
+                onChange={(event) => setValueList(event.target.value)}
+                value={valueList}
+              />
+            </label>
+            <button onClick={importValueList} type="button">
+              Importar lista
+            </button>
+            {listError ? <p aria-live="polite">{listError}</p> : null}
           </div>
           <div className="planning-grid">
             {months.map((month) => {
