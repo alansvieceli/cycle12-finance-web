@@ -447,6 +447,26 @@ th {
   padding-top: 8px;
 }
 
+.settings-panel {
+  display: grid;
+  gap: 16px;
+  max-width: 620px;
+}
+
+.settings-panel label {
+  display: grid;
+  gap: 8px;
+}
+
+.settings-panel input {
+  background: #0d1117;
+  border: 1px solid #2b3949;
+  border-radius: 6px;
+  color: #f4f7fb;
+  font: inherit;
+  padding: 9px;
+}
+
 .import-dialog-backdrop {
   align-items: center;
   background: rgb(0 0 0 / 65%);

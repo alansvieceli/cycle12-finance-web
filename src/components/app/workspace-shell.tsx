@@ -12,6 +12,7 @@ import type { FinanceState } from '@/domain/types';
 import { ChartsScreen } from './charts-screen';
 import { PlanningScreen } from './planning-screen';
 import { RegistrationsScreen } from './registrations-screen';
+import { SettingsScreen } from './settings-screen';
 
 type WorkspaceShellProps = {
   lastExportedAt?: string;
@@ -31,7 +32,7 @@ export function WorkspaceShell({
   state,
 }: WorkspaceShellProps) {
   const [activeView, setActiveView] = useState<
-    'summary' | 'charts' | 'planning' | 'registrations'
+    'summary' | 'charts' | 'planning' | 'registrations' | 'settings'
   >('summary');
   const [valuesHidden, setValuesHidden] = useState(false);
   const summary = buildSummaryData(state);
@@ -97,7 +98,13 @@ export function WorkspaceShell({
           >
             Cadastros
           </button>
-          <span aria-disabled="true">Ajustes</span>
+          <button
+            aria-current={activeView === 'settings' ? 'page' : undefined}
+            onClick={() => setActiveView('settings')}
+            type="button"
+          >
+            Ajustes
+          </button>
         </nav>
       </aside>
       <section className="workspace-content">
@@ -131,6 +138,8 @@ export function WorkspaceShell({
           />
         ) : activeView === 'registrations' ? (
           <RegistrationsScreen onStateChange={onStateChange} state={state} />
+        ) : activeView === 'settings' ? (
+          <SettingsScreen onStateChange={onStateChange} state={state} />
         ) : (
           <div className="workspace-main" id="resumo">
             <div className="summary-heading">
