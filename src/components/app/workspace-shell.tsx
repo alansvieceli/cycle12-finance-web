@@ -1,11 +1,18 @@
 import type { FinanceState } from '@/domain/types';
 
 type WorkspaceShellProps = {
+  lastExportedAt?: string;
+  onBackup: () => void | Promise<void>;
   onImportAgain: () => void;
   state: FinanceState;
 };
 
-export function WorkspaceShell({ onImportAgain, state }: WorkspaceShellProps) {
+export function WorkspaceShell({
+  lastExportedAt,
+  onBackup,
+  onImportAgain,
+  state,
+}: WorkspaceShellProps) {
   return (
     <main className="workspace-app">
       <aside className="workspace-sidebar">
@@ -27,16 +34,14 @@ export function WorkspaceShell({ onImportAgain, state }: WorkspaceShellProps) {
       </aside>
       <section className="workspace-content">
         <header className="workspace-topbar">
-          <p className="dirty-status">Alterações não exportadas</p>
+          <p className="dirty-status">
+            {lastExportedAt ? 'Backup exportado' : 'Alterações não exportadas'}
+          </p>
           <div className="workspace-actions">
             <button onClick={onImportAgain} type="button">
               Importar
             </button>
-            <button
-              disabled
-              title="A exportação será entregue na etapa de backup"
-              type="button"
-            >
+            <button onClick={onBackup} type="button">
               Fazer backup
             </button>
           </div>

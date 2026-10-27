@@ -9,12 +9,14 @@ coordinates route-local feature screens. **Visual reference:**
 `docs/designs/cycle12-finance-web-workspace-approved.png`.
 
 ### Task 1: Shell and navigation
+
 - [ ] Build the persistent sidebar, top status/actions, value masking, and
   accessible primary navigation with live workspace state.
 - [ ] Replace all temporary summary markup.
 - [ ] E2E: import, keyboard navigation, active area, persisted dirty status.
 
 ### Task 2: Backup controls and visual verification
+
 - [ ] Implement functional import, export, reset, and guarded replacement UI.
 - [ ] Capture a synthetic-data screenshot and compare it to the approved mockup.
 - [ ] E2E: import/replace/reset confirmation and no dead controls.

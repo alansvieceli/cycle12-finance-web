@@ -6,6 +6,7 @@
 mobile-equivalent calculations and persistence.
 
 ### Task 1: Summary metrics and projections
+
 - [ ] Test and render balance, commitment, paid/pending, due dates, category
   distribution, projection, history, salary allocation, trends, and goal data.
 - [ ] Implement value masking and quick extra-income editing.
@@ -13,6 +14,7 @@ mobile-equivalent calculations and persistence.
   dirty state and survives reload.
 
 ### Task 2: Payments
+
 - [ ] Test paid/review toggle, current-month amount, account adjustment, and
   account creation semantics.
 - [ ] Implement the contextual payments view from Resumo.

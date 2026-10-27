@@ -74,9 +74,10 @@ body {
   text-transform: uppercase;
 }
 
-.workspace-brand .brand-mark { margin: 0; }
-
-.workspace-nav { display: grid; gap: 6px; }
+.workspace-nav {
+  display: grid;
+  gap: 6px;
+}
 
 .workspace-nav a,
 .workspace-nav span {
@@ -86,9 +87,14 @@ body {
   text-decoration: none;
 }
 
-.workspace-nav a[aria-current='page'] { background: #2a2020; color: #ff8a3d; }
+.workspace-nav a[aria-current="page"] {
+  background: #2a2020;
+  color: #ff8a3d;
+}
 
-.workspace-content { min-width: 0; }
+.workspace-content {
+  min-width: 0;
+}
 
 .workspace-topbar {
   align-items: center;
@@ -99,13 +105,27 @@ body {
   padding: 12px 28px;
 }
 
-.dirty-status { color: #ffb382; font-size: 13px; margin: 0 20px 0 0; }
+.dirty-status {
+  color: #ffb382;
+  font-size: 13px;
+  margin: 0 20px 0 0;
+}
 
-.workspace-actions { display: flex; gap: 10px; }
+.workspace-actions {
+  display: flex;
+  gap: 10px;
+}
 
-.workspace-actions button:disabled { cursor: not-allowed; opacity: 0.55; }
+.workspace-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
 
-.workspace-main { margin: 0 auto; max-width: 1440px; padding: 40px; }
+.workspace-main {
+  margin: 0 auto;
+  max-width: 1440px;
+  padding: 40px;
+}
 
 .import-card {
   background: #171f2a;
@@ -135,6 +155,10 @@ body {
   justify-content: center;
   margin: 0 auto 22px;
   width: 42px;
+}
+
+.workspace-brand .brand-mark {
+  margin: 0;
 }
 
 .eyebrow {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { parseAndValidateBackupContent } from '@/domain/backup';
+import { createBackupContent, parseAndValidateBackupContent } from '@/domain/backup';
 import { calculateSha256 } from '@/domain/backup-crypto';
 import { useFinanceWorkspace } from '@/hooks/use-finance-workspace';
 import { WorkspaceShell } from './workspace-shell';
@@ -9,7 +9,13 @@ import { WorkspaceShell } from './workspace-shell';
 export function WorkspaceBootstrap() {
   const [selectedFileName, setSelectedFileName] = useState<string>();
   const [feedback, setFeedback] = useState<string>();
-  const { clearState, importState, state: workspaceState } = useFinanceWorkspace();
+  const {
+    clearState,
+    importState,
+    lastExportedAt,
+    markExported,
+    state: workspaceState,
+  } = useFinanceWorkspace();
 
   async function handleFileSelection(file: File | undefined) {
     if (!file) return;
@@ -30,8 +36,33 @@ export function WorkspaceBootstrap() {
     }
   }
 
+  async function handleBackup() {
+    if (!workspaceState) return;
+
+    const exportedAt = new Date().toISOString();
+    const content = await createBackupContent(
+      workspaceState,
+      calculateSha256,
+      exportedAt,
+    );
+    const url = URL.createObjectURL(new Blob([content], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.download = `cycle12-finance-backup-${exportedAt.slice(0, 10)}.c12f`;
+    link.href = url;
+    link.click();
+    URL.revokeObjectURL(url);
+    await markExported(exportedAt);
+  }
+
   if (workspaceState) {
-    return <WorkspaceShell onImportAgain={clearState} state={workspaceState} />;
+    return (
+      <WorkspaceShell
+        lastExportedAt={lastExportedAt}
+        onBackup={handleBackup}
+        onImportAgain={clearState}
+        state={workspaceState}
+      />
+    );
   }
 
   return (

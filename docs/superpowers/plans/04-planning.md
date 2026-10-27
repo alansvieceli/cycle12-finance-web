@@ -6,11 +6,13 @@
 currency, list, adjustment, and installment behavior.
 
 ### Task 1: Monthly planning grid
+
 - [ ] Test account selection, twelve values, Brazilian currency entry, and
   month/current-value presentation.
 - [ ] Implement editable dense grid using persisted actions.
 
 ### Task 2: Bulk and adjustment workflows
+
 - [ ] Test pasted-list preview/replacement, addition/subtraction, installment
   propagation/end date, cancel, and malformed input.
 - [ ] Implement dialogs and previews with destructive confirmation where needed.

@@ -45,6 +45,38 @@ test('restores the imported workspace after a browser reload', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
 });
 
+test('downloads a new compatible backup from the workspace', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-origem.c12f',
+  });
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Fazer backup' }).click();
+
+  const backup = await download;
+  await expect(backup.suggestedFilename()).toMatch(
+    /^cycle12-finance-backup-\d{4}-\d{2}-\d{2}\.c12f$/,
+  );
+  await expect(page.getByText('Backup exportado')).toBeVisible();
+
+  const stream = await backup.createReadStream();
+  if (!stream) throw new Error('O navegador não disponibilizou o backup baixado.');
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+
+  await page.getByRole('button', { name: 'Importar' }).click();
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.concat(chunks),
+    mimeType: 'application/json',
+    name: backup.suggestedFilename(),
+  });
+  await expect(page.getByRole('heading', { name: 'Resumo' })).toBeVisible();
+});
+
 test('rejects a malformed backup without opening the workspace', async ({ page }) => {
   await page.goto('/');
 

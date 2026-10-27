@@ -10,6 +10,7 @@ import {
 
 export function useFinanceWorkspace() {
   const [isHydrated, setIsHydrated] = useState(false);
+  const [lastExportedAt, setLastExportedAt] = useState<string>();
   const [state, setState] = useState<FinanceState>();
 
   useEffect(() => {
@@ -17,7 +18,10 @@ export function useFinanceWorkspace() {
 
     void loadWorkingCopy()
       .then((workingCopy) => {
-        if (isMounted) setState(workingCopy?.state);
+        if (!isMounted) return;
+
+        setLastExportedAt(workingCopy?.lastExportedAt);
+        setState(workingCopy?.state);
       })
       .finally(() => {
         if (isMounted) setIsHydrated(true);
@@ -30,13 +34,33 @@ export function useFinanceWorkspace() {
 
   async function importState(nextState: FinanceState) {
     await saveWorkingCopy({ state: nextState, updatedAt: new Date().toISOString() });
+    setLastExportedAt(undefined);
     setState(nextState);
+  }
+
+  async function markExported(exportedAt: string) {
+    if (!state) return;
+
+    await saveWorkingCopy({
+      lastExportedAt: exportedAt,
+      state,
+      updatedAt: new Date().toISOString(),
+    });
+    setLastExportedAt(exportedAt);
   }
 
   async function clearState() {
     await clearWorkingCopy();
+    setLastExportedAt(undefined);
     setState(undefined);
   }
 
-  return { clearState, importState, isHydrated, state };
+  return {
+    clearState,
+    importState,
+    isHydrated,
+    lastExportedAt,
+    markExported,
+    state,
+  };
 }

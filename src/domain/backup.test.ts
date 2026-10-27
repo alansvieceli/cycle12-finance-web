@@ -4,6 +4,7 @@ import {
   createBackupContent,
   parseAndValidateBackupContent,
 } from './backup';
+import type { FinanceState } from './types';
 
 const validData = {
   accountItems: [
@@ -52,7 +53,7 @@ const validData = {
     windowStartYear: 2026,
   },
   subscriptions: [{ amount: 49.9, id: 'streaming', name: 'Streaming', tag: 'Lazer' }],
-};
+} satisfies FinanceState;
 
 test('validates a mobile-compatible backup with every finance collection', async () => {
   const content = buildBackup(validData);
@@ -156,7 +157,7 @@ test.each([
   [
     'invalid category propagation',
     (data: ReturnType<typeof cloneValidData>) =>
-      (data.categories[0].propagation = 'wrong'),
+      (data.categories[0].propagation = 'wrong' as unknown as 'installment'),
     'Propagação',
   ],
   [
@@ -174,7 +175,7 @@ test.each([
   [
     'payment with a non-boolean status',
     (data: ReturnType<typeof cloneValidData>) =>
-      (data.paymentStatuses[0].isPaid = 'sim' as unknown as boolean),
+      (data.paymentStatuses[0].isPaid = 'sim' as unknown as true),
     'Status de pagamento',
   ],
   [
@@ -196,7 +197,8 @@ test.each([
   ],
   [
     'out-of-range start month',
-    (data: ReturnType<typeof cloneValidData>) => (data.settings.windowStartMonth = 13),
+    (data: ReturnType<typeof cloneValidData>) =>
+      (data.settings.windowStartMonth = 13 as unknown as 10),
     'Mês do backup',
   ],
 ])('rejects %s', async (_name, change, message) => {
