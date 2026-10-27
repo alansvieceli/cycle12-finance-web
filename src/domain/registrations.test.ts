@@ -96,6 +96,19 @@ test('updates registrations without removing their referenced finance data', () 
   });
   expect(updatedCategory.monthlyValues).toEqual(state.monthlyValues);
 
+  expect(
+    updateCategory(state, 'home', {
+      color: '#112233',
+      installmentEndDate: '2027-02',
+      name: 'Moradia',
+      propagation: 'installment',
+    }).categories[0],
+  ).toMatchObject({
+    color: '#112233',
+    installmentEndDate: '2027-02',
+    propagation: 'installment',
+  });
+
   const updatedAccount = updateAccount(state, 'rent', {
     categoryId: 'home',
     dueDay: 10,

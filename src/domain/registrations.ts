@@ -42,7 +42,7 @@ export function deleteCategory(state: FinanceState, categoryId: string): Finance
 export function updateCategory(
   state: FinanceState,
   categoryId: string,
-  updates: Pick<Category, 'name' | 'propagation'>,
+  updates: Pick<Category, 'color' | 'installmentEndDate' | 'name' | 'propagation'>,
 ): FinanceState {
   return {
     ...state,

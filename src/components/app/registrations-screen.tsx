@@ -173,6 +173,26 @@ export function RegistrationsScreen({
                 <option value="fixed">Fixo</option>
                 <option value="installment">Parcelado</option>
               </select>
+              {category.propagation === 'installment' ? (
+                <input
+                  aria-label={`Fim do parcelamento ${category.name}`}
+                  defaultValue={category.installmentEndDate}
+                  onBlur={(event) =>
+                    void onStateChange((current) => {
+                      const currentCategory = current.categories.find(
+                        (item) => item.id === category.id,
+                      );
+                      return currentCategory
+                        ? updateCategory(current, category.id, {
+                            ...currentCategory,
+                            installmentEndDate: event.target.value || undefined,
+                          })
+                        : current;
+                    })
+                  }
+                  type="month"
+                />
+              ) : null}
               <button
                 aria-label={`Mover ${category.name} para cima`}
                 onClick={() =>

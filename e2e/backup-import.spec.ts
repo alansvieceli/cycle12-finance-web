@@ -257,6 +257,22 @@ test('reorders categories from registrations', async ({ page }) => {
   ).toContainText('Lazer');
 });
 
+test('edits category propagation details', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(createValidBackup()),
+    mimeType: 'application/json',
+    name: 'backup-categoria-parcela.c12f',
+  });
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await page.getByLabel('Propagação da categoria Moradia').selectOption('installment');
+  await page.getByLabel('Fim do parcelamento Moradia').fill('2027-02');
+  await page.getByLabel('Fim do parcelamento Moradia').blur();
+  await page.reload();
+  await page.getByRole('button', { name: 'Cadastros' }).click();
+  await expect(page.getByLabel('Fim do parcelamento Moradia')).toHaveValue('2027-02');
+});
+
 test('updates finance settings and reflects salary in the Summary', async ({
   page,
 }) => {
