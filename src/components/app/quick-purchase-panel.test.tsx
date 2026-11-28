@@ -146,3 +146,98 @@ test('clears the amount after a purchase', () => {
   expect(installmentsInput()).toHaveValue(1);
   expect(confirmButton()).toBeDisabled();
 });
+
+function mountPanel(state: FinanceState) {
+  const onAddCardPurchase = vi.fn();
+  const onAddExtraIncomePurchase = vi.fn();
+  const ui = (next: FinanceState) => (
+    <QuickPurchasePanel
+      onAddCardPurchase={onAddCardPurchase}
+      onAddExtraIncomePurchase={onAddExtraIncomePurchase}
+      state={next}
+      valuesHidden={false}
+    />
+  );
+  const { rerender } = render(ui(state));
+  return {
+    onAddCardPurchase,
+    onAddExtraIncomePurchase,
+    update: (next: FinanceState) => rerender(ui(next)),
+  };
+}
+
+const paidNubank: FinanceState = {
+  ...baseState,
+  paymentStatuses: [{ accountItemId: 'nubank', isPaid: true, month: 11, year: 2026 }],
+};
+
+test('falls back to Próxima when the current invoice becomes paid', () => {
+  const { onAddCardPurchase, update } = mountPanel(baseState);
+  update(paidNubank);
+  expect(screen.queryByRole('button', { name: /^Atual/ })).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Próxima · Dez/2026' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.change(amountInput(), { target: { value: '300' } });
+  fireEvent.change(installmentsInput(), { target: { value: '3' } });
+  fireEvent.click(confirmButton());
+  expect(onAddCardPurchase).toHaveBeenCalledWith('nubank', [
+    { amount: 100, month: 12, year: 2026 },
+    { amount: 100, month: 1, year: 2027 },
+    { amount: 100, month: 2, year: 2027 },
+  ]);
+});
+
+test('clamps 12x to 11x when the current invoice becomes paid', () => {
+  const { onAddCardPurchase, update } = mountPanel(baseState);
+  fireEvent.change(installmentsInput(), { target: { value: '12' } });
+  update(paidNubank);
+  expect(installmentsInput()).toHaveValue(11);
+  fireEvent.change(amountInput(), { target: { value: '110' } });
+  fireEvent.click(confirmButton());
+  expect(onAddCardPurchase.mock.calls[0][1]).toHaveLength(11);
+});
+
+test('falls back to Renda extra when card categories disappear', () => {
+  const { onAddCardPurchase, onAddExtraIncomePurchase, update } = mountPanel(baseState);
+  update({ ...baseState, categories: [baseState.categories[0]] });
+  expect(screen.getByRole('button', { name: 'Renda extra' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  fireEvent.change(amountInput(), { target: { value: '100' } });
+  fireEvent.click(confirmButton());
+  expect(onAddCardPurchase).not.toHaveBeenCalled();
+  expect(onAddExtraIncomePurchase).toHaveBeenCalledWith(100);
+});
+
+test('falls back to Próxima and clamps when switching to a card with a paid current invoice', () => {
+  const twoCards: FinanceState = {
+    ...baseState,
+    accountItems: [
+      ...baseState.accountItems,
+      { categoryId: 'card', dueDay: 15, id: 'inter', name: 'Inter', sortOrder: 1 },
+    ],
+    paymentStatuses: [{ accountItemId: 'inter', isPaid: true, month: 11, year: 2026 }],
+  };
+  const { onAddCardPurchase } = mountPanel(twoCards);
+  fireEvent.change(installmentsInput(), { target: { value: '12' } });
+  fireEvent.change(screen.getByRole('combobox', { name: 'Cartão' }), {
+    target: { value: 'inter' },
+  });
+  expect(screen.getByRole('button', { name: 'Próxima · Dez/2026' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(installmentsInput()).toHaveValue(11);
+  fireEvent.change(amountInput(), { target: { value: '110' } });
+  fireEvent.click(confirmButton());
+  expect(onAddCardPurchase.mock.calls[0][0]).toBe('inter');
+  expect(onAddCardPurchase.mock.calls[0][1]).toHaveLength(11);
+});
+
+test('always renders the polite error region', () => {
+  renderPanel();
+  expect(document.querySelector('p[aria-live="polite"]')).toBeEmptyDOMElement();
+});

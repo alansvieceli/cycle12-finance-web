@@ -47,19 +47,32 @@ export function QuickPurchasePanel({
   );
   const [installmentsText, setInstallmentsText] = useState('1');
 
+  const effectiveMethod = cards.length > 0 ? method : 'extra';
+  const effectiveCardId = cards.some((card) => card.id === accountItemId)
+    ? accountItemId
+    : firstCardId;
+  const effectiveInvoice =
+    invoice === 'current' && !isCurrentInvoiceAvailable(state, effectiveCardId)
+      ? 'next'
+      : invoice;
+
   const parsedAmount = parseEditableAmount(amountText);
   const amount = parsedAmount ?? 0;
-  const maxInstallments = getMaxPurchaseInstallments(invoice);
-  const installments = Number(installmentsText);
+  const maxInstallments = getMaxPurchaseInstallments(effectiveInvoice);
+  const installmentsValue =
+    Number(installmentsText) > maxInstallments
+      ? String(maxInstallments)
+      : installmentsText;
+  const installments = Number(installmentsValue);
   const validInstallments =
     Number.isInteger(installments) &&
     installments >= 1 &&
     installments <= maxInstallments;
   const exceedsExtra =
-    method === 'extra' &&
+    effectiveMethod === 'extra' &&
     exceedsExtraBalance(amount, settings.currentMonthExtraBalance);
   const canConfirm =
-    amount > 0 && !exceedsExtra && (method === 'extra' || validInstallments);
+    amount > 0 && !exceedsExtra && (effectiveMethod === 'extra' || validInstallments);
   const error =
     parsedAmount === null
       ? 'Informe um valor válido.'
@@ -75,17 +88,17 @@ export function QuickPurchasePanel({
 
   function selectCard(id: string) {
     setAccountItemId(id);
-    if (invoice === 'current' && !isCurrentInvoiceAvailable(state, id)) {
+    if (effectiveInvoice === 'current' && !isCurrentInvoiceAvailable(state, id)) {
       selectInvoice('next');
     }
   }
 
   function confirm() {
     if (!canConfirm) return;
-    if (method === 'card') {
+    if (effectiveMethod === 'card') {
       onAddCardPurchase(
-        accountItemId,
-        buildCardPurchaseEntries(settings, invoice, amount, installments),
+        effectiveCardId,
+        buildCardPurchaseEntries(settings, effectiveInvoice, amount, installments),
       );
     } else {
       onAddExtraIncomePurchase(amount);
@@ -98,7 +111,7 @@ export function QuickPurchasePanel({
     .filter(
       (which) =>
         which === 'next' ||
-        (accountItemId !== '' && isCurrentInvoiceAvailable(state, accountItemId)),
+        (effectiveCardId !== '' && isCurrentInvoiceAvailable(state, effectiveCardId)),
     )
     .map((which) => {
       const { month, year } = getInvoiceMonth(settings, which);
@@ -123,7 +136,7 @@ export function QuickPurchasePanel({
         Pagar com
         <fieldset aria-label="Pagar com" className="segmented">
           <button
-            aria-pressed={method === 'card'}
+            aria-pressed={effectiveMethod === 'card'}
             disabled={cards.length === 0}
             onClick={() => setMethod('card')}
             type="button"
@@ -131,7 +144,7 @@ export function QuickPurchasePanel({
             Cartão de crédito
           </button>
           <button
-            aria-pressed={method === 'extra'}
+            aria-pressed={effectiveMethod === 'extra'}
             onClick={() => setMethod('extra')}
             type="button"
           >
@@ -144,13 +157,13 @@ export function QuickPurchasePanel({
           Marque uma categoria como cartão de crédito para lançar compras no cartão.
         </p>
       ) : null}
-      {method === 'card' ? (
+      {effectiveMethod === 'card' ? (
         <>
           <label className="field">
             Cartão
             <select
               onChange={(event) => selectCard(event.target.value)}
-              value={accountItemId}
+              value={effectiveCardId}
             >
               {cards.map((card) => (
                 <option key={card.id} value={card.id}>
@@ -164,7 +177,7 @@ export function QuickPurchasePanel({
             <fieldset aria-label="Fatura" className="segmented">
               {invoiceChoices.map((choice) => (
                 <button
-                  aria-pressed={invoice === choice.id}
+                  aria-pressed={effectiveInvoice === choice.id}
                   key={choice.id}
                   onClick={() => selectInvoice(choice.id)}
                   type="button"
@@ -177,7 +190,7 @@ export function QuickPurchasePanel({
         </>
       ) : null}
       <div className="toolbar">
-        {method === 'card' ? (
+        {effectiveMethod === 'card' ? (
           <>
             <input
               aria-label="Parcelas"
@@ -185,7 +198,7 @@ export function QuickPurchasePanel({
               min="1"
               onChange={(event) => setInstallmentsText(event.target.value)}
               type="number"
-              value={installmentsText}
+              value={installmentsValue}
             />
             {validInstallments && installments > 1 && amount > 0 ? (
               <span className="summary-note">
@@ -206,7 +219,7 @@ export function QuickPurchasePanel({
           Lançar compra
         </button>
       </div>
-      {error ? <p aria-live="polite">{error}</p> : null}
+      <p aria-live="polite">{error}</p>
     </section>
   );
 }
