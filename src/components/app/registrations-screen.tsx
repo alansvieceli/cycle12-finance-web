@@ -168,6 +168,7 @@ export function RegistrationsScreen({
             <span>Cor</span>
             <span>Propagação</span>
             <span>Fim do parcelamento</span>
+            <span>Cartão de crédito</span>
             <span />
             <span />
             <span />
@@ -246,6 +247,25 @@ export function RegistrationsScreen({
                 ) : (
                   <span />
                 )}
+                <input
+                  aria-label={`Cartão de crédito ${category.name}`}
+                  checked={category.isCreditCard === true}
+                  onChange={(event) => {
+                    const isCreditCard = event.target.checked;
+                    void onStateChange((current) => {
+                      const currentCategory = current.categories.find(
+                        (item) => item.id === category.id,
+                      );
+                      return currentCategory
+                        ? updateCategory(current, category.id, {
+                            ...currentCategory,
+                            isCreditCard,
+                          })
+                        : current;
+                    });
+                  }}
+                  type="checkbox"
+                />
                 <button
                   aria-label={`Mover ${category.name} para cima`}
                   onClick={() =>
@@ -282,6 +302,12 @@ export function RegistrationsScreen({
                 >
                   Excluir
                 </button>
+                {category.isCreditCard && category.propagation !== 'zero' ? (
+                  <p className="summary-note registration-note">
+                    Parcelas de compras podem ser copiadas para meses futuros. Use
+                    propagação Zerar para cartões.
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>

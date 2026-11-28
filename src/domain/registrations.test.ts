@@ -154,3 +154,18 @@ test('moves a category by swapping its sort order with the adjacent category', (
     { id: 'food', name: 'Alimentação', propagation: 'zero', sortOrder: 1 },
   ]);
 });
+
+test('updateCategory stores only a true credit card mark', () => {
+  const marked = updateCategory(state, 'home', {
+    isCreditCard: true,
+    name: 'Moradia',
+    propagation: 'zero',
+  });
+  expect(marked.categories[0]?.isCreditCard).toBe(true);
+  const unmarked = updateCategory(marked, 'home', {
+    isCreditCard: false,
+    name: 'Moradia',
+    propagation: 'zero',
+  });
+  expect(unmarked.categories[0]?.isCreditCard).toBeUndefined();
+});

@@ -42,12 +42,21 @@ export function deleteCategory(state: FinanceState, categoryId: string): Finance
 export function updateCategory(
   state: FinanceState,
   categoryId: string,
-  updates: Pick<Category, 'color' | 'installmentEndDate' | 'name' | 'propagation'>,
+  updates: Pick<
+    Category,
+    'color' | 'installmentEndDate' | 'isCreditCard' | 'name' | 'propagation'
+  >,
 ): FinanceState {
   return {
     ...state,
     categories: state.categories.map((category) =>
-      category.id === categoryId ? { ...category, ...updates } : category,
+      category.id === categoryId
+        ? {
+            ...category,
+            ...updates,
+            isCreditCard: updates.isCreditCard === true ? true : undefined,
+          }
+        : category,
     ),
   };
 }

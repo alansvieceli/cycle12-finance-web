@@ -913,12 +913,22 @@ th {
   width: 52px;
 }
 
+.registration-list input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: auto;
+}
+
+.registration-note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
 .registration-list button.danger {
   justify-self: end;
 }
 
 .cols-categories {
-  --cols: minmax(140px, 1fr) 52px 130px 150px 38px 38px 80px;
+  --cols: minmax(140px, 1fr) 52px 130px 150px 110px 38px 38px 80px;
 }
 
 .cols-accounts {
