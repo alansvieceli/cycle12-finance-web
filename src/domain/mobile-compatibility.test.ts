@@ -11,6 +11,7 @@ const state: FinanceState = {
     {
       color: '#112233',
       id: 'home',
+      isCreditCard: true,
       name: 'Moradia',
       propagation: 'installment',
       installmentEndDate: '2027-02',

@@ -75,6 +75,38 @@ test('creates a mobile-compatible backup that restores the complete state', asyn
   );
 });
 
+test('preserves the credit card mark across a backup round trip', async () => {
+  const data = {
+    ...validData,
+    categories: [{ ...validData.categories[0], isCreditCard: true }],
+  } satisfies FinanceState;
+  const content = await createBackupContent(data, testHash, '2026-10-27T00:00:00.000Z');
+
+  const restored = await parseAndValidateBackupContent(content, testHash);
+
+  expect(restored.categories[0].isCreditCard).toBe(true);
+});
+
+test('restores a backup without the credit card mark as not a card', async () => {
+  const restored = await parseAndValidateBackupContent(
+    buildBackup(validData),
+    testHash,
+  );
+
+  expect(restored.categories[0].isCreditCard).toBeUndefined();
+});
+
+test('drops a non-true credit card mark', async () => {
+  const data = {
+    ...validData,
+    categories: [{ ...validData.categories[0], isCreditCard: 'yes' }],
+  };
+
+  const restored = await parseAndValidateBackupContent(buildBackup(data), testHash);
+
+  expect(restored.categories[0].isCreditCard).toBeUndefined();
+});
+
 test('normalizes collections omitted by older mobile backups', async () => {
   const legacyData = {
     ...validData,
