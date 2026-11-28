@@ -161,6 +161,7 @@ Layout section is binding) and, for behavior, the mobile spec
 **Interfaces:**
 - Consumes: Task 3 exports.
 - Produces:
+
   ```ts
   type QuickPurchasePanelProps = {
     onAddCardPurchase: (accountItemId: string, entries: PurchaseEntry[]) => void;
@@ -169,6 +170,7 @@ Layout section is binding) and, for behavior, the mobile spec
     valuesHidden: boolean;
   };
   ```
+
   The shell implements both with `onStateChange` + Task 3 functions and, for
   renda extra, also `setExtraIncome(String(newBalance))`.
 
