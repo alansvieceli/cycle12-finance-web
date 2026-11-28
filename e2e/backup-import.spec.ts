@@ -532,7 +532,76 @@ test('rejects a backup modified after its integrity hash', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Resumo' })).not.toBeVisible();
 });
 
-function createValidBackup(monthlySalary = 5000, monthHistory: unknown[] = []): string {
+test('registers card and renda extra purchases', async ({ page }) => {
+  await page.goto('/');
+  await page.getByLabel('Selecionar arquivo .c12f').setInputFiles({
+    buffer: Buffer.from(
+      createValidBackup(5000, [], {
+        accountItems: [
+          {
+            categoryId: 'moradia',
+            dueDay: 5,
+            id: 'aluguel',
+            name: 'Aluguel',
+            sortOrder: 0,
+          },
+          {
+            categoryId: 'cartao',
+            dueDay: 10,
+            id: 'nubank',
+            name: 'Nubank',
+            sortOrder: 0,
+          },
+        ],
+        categories: [
+          { id: 'moradia', name: 'Moradia', propagation: 'zero', sortOrder: 0 },
+          {
+            id: 'cartao',
+            isCreditCard: true,
+            name: 'Cartão',
+            propagation: 'zero',
+            sortOrder: 1,
+          },
+        ],
+      }),
+    ),
+    mimeType: 'application/json',
+    name: 'backup-nova-compra.c12f',
+  });
+
+  await page.getByLabel('Valor da compra').fill('100');
+  await page.getByRole('button', { name: 'Próxima · Nov/2026' }).click();
+  await page.getByLabel('Parcelas').fill('3');
+  await expect(page.getByText(/^1x de R\$\s33,34 \+ 2x de R\$\s33,33$/)).toBeVisible();
+  await page.getByRole('button', { name: 'Lançar compra' }).click();
+  await expect(page.getByLabel('Valor da compra')).toHaveValue('');
+
+  await page.getByRole('textbox', { name: 'Renda extra do mês' }).fill('500');
+  await page.getByRole('button', { name: 'Salvar renda extra' }).click();
+  await page.getByRole('button', { name: 'Renda extra', exact: true }).click();
+  await page.getByLabel('Valor da compra').fill('200');
+  await page.getByRole('button', { name: 'Lançar compra' }).click();
+  await expect(page.getByRole('textbox', { name: 'Renda extra do mês' })).toHaveValue(
+    '300,00',
+  );
+
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Renda extra do mês' })).toHaveValue(
+    '300,00',
+  );
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  await page.getByLabel('Conta').selectOption({ label: 'Nubank' });
+  await expect(page.getByLabel('Valor de Out/2026')).toHaveValue('');
+  await expect(page.getByLabel('Valor de Nov/2026')).toHaveValue('33,34');
+  await expect(page.getByLabel('Valor de Dez/2026')).toHaveValue('33,33');
+  await expect(page.getByLabel('Valor de Jan/2027')).toHaveValue('33,33');
+});
+
+function createValidBackup(
+  monthlySalary = 5000,
+  monthHistory: unknown[] = [],
+  dataOverrides: Record<string, unknown> = {},
+): string {
   const payload = {
     app: { name: 'Cycle12 Finance', storageVersion: 2 },
     data: {
@@ -563,6 +632,7 @@ function createValidBackup(monthlySalary = 5000, monthHistory: unknown[] = []): 
         windowStartMonth: 10,
         windowStartYear: 2026,
       },
+      ...dataOverrides,
     },
     exportedAt: '2026-10-27T00:00:00.000Z',
     format: 'cycle12-finance-backup',

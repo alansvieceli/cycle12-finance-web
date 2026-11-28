@@ -4,6 +4,7 @@ import {
   formatEditableAmount,
   formatMonthLabel,
   maskCurrency,
+  parseEditableAmount,
 } from '@/domain/formatters';
 import { parseMonthlyValueList } from '@/domain/monthly-value-list';
 import { adjustMonthlyValue, setMonthlyValueAmount } from '@/domain/monthly-values';
@@ -40,7 +41,7 @@ export function PlanningScreen({
   const account = accounts.find((item) => item.id === accountId);
 
   function updateValue(month: (typeof months)[number], value: string) {
-    const amount = parseAmount(value);
+    const amount = parseEditableAmount(value);
     if (!account || amount === null) return;
     void onStateChange((currentState) => ({
       ...currentState,
@@ -54,7 +55,7 @@ export function PlanningScreen({
   }
 
   function applyAdjustment(operation: 'add' | 'subtract') {
-    const amount = parseAmount(adjustment);
+    const amount = parseEditableAmount(adjustment);
     const count = Number(installments);
     if (!account || amount === null || amount <= 0 || !Number.isInteger(count)) return;
     void onStateChange((current) => ({
@@ -186,11 +187,4 @@ export function PlanningScreen({
       )}
     </div>
   );
-}
-
-function parseAmount(value: string): number | null {
-  const normalized = value.trim().replaceAll('.', '').replace(',', '.');
-  if (!normalized) return 0;
-  const amount = Number(normalized);
-  return Number.isFinite(amount) && amount >= 0 ? amount : null;
 }

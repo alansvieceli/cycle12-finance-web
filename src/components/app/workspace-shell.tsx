@@ -3,17 +3,26 @@
 import { type CSSProperties, useState } from 'react';
 import { toggleAccountPayment, toggleAccountReview } from '@/domain/calculations';
 import {
+  formatEditableAmount,
   formatMonthLabel,
   maskCurrency,
+  parseEditableAmount,
   percentageFormatter,
 } from '@/domain/formatters';
 import { setMonthlyValueAmount } from '@/domain/monthly-values';
+import {
+  applyCardPurchase,
+  applyExtraIncomePurchase,
+  type PurchaseEntry,
+  subtractExtraBalance,
+} from '@/domain/purchase';
 import { addAccount } from '@/domain/registrations';
 import { buildSummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
 import { ChartsScreen } from './charts-screen';
 import { PaymentsScreen } from './payments-screen';
 import { PlanningScreen } from './planning-screen';
+import { QuickPurchasePanel } from './quick-purchase-panel';
 import { RegistrationsScreen } from './registrations-screen';
 import { SettingsScreen } from './settings-screen';
 
@@ -41,7 +50,7 @@ export function WorkspaceShell({
   >('summary');
   const [valuesHidden, setValuesHidden] = useState(false);
   const [extraIncome, setExtraIncome] = useState(
-    String(state.settings.currentMonthExtraBalance),
+    formatEditableAmount(state.settings.currentMonthExtraBalance),
   );
   const summary = buildSummaryData(state);
   const categoryNames = new Map(
@@ -113,12 +122,29 @@ export function WorkspaceShell({
   }
 
   function saveExtraIncome() {
-    const amount = Number(extraIncome.trim().replaceAll('.', '').replace(',', '.'));
-    if (!Number.isFinite(amount) || amount < 0) return;
+    const amount = parseEditableAmount(extraIncome);
+    if (amount === null) return;
     void onStateChange((currentState) => ({
       ...currentState,
       settings: { ...currentState.settings, currentMonthExtraBalance: amount },
     }));
+  }
+
+  function addCardPurchase(accountItemId: string, entries: PurchaseEntry[]) {
+    void onStateChange((currentState) =>
+      applyCardPurchase(currentState, accountItemId, entries),
+    );
+  }
+
+  function addExtraIncomePurchase(amount: number) {
+    void onStateChange((currentState) =>
+      applyExtraIncomePurchase(currentState, amount),
+    );
+    setExtraIncome(
+      formatEditableAmount(
+        subtractExtraBalance(state.settings.currentMonthExtraBalance, amount),
+      ),
+    );
   }
 
   return (
@@ -331,21 +357,29 @@ export function WorkspaceShell({
                 )}
               </section>
             </div>
-            <section aria-labelledby="extra-income-title" className="summary-panel">
-              <h2 id="extra-income-title">Renda extra do mês</h2>
-              <div className="toolbar">
-                <input
-                  aria-label="Renda extra do mês"
-                  inputMode="decimal"
-                  onChange={(event) => setExtraIncome(event.target.value)}
-                  style={{ flex: '0 1 220px' }}
-                  value={extraIncome}
-                />
-                <button className="primary" onClick={saveExtraIncome} type="button">
-                  Salvar renda extra
-                </button>
-              </div>
-            </section>
+            <div className="summary-charts">
+              <section aria-labelledby="extra-income-title" className="summary-panel">
+                <h2 id="extra-income-title">Renda extra do mês</h2>
+                <div className="toolbar">
+                  <input
+                    aria-label="Renda extra do mês"
+                    inputMode="decimal"
+                    onChange={(event) => setExtraIncome(event.target.value)}
+                    style={{ flex: '0 1 220px' }}
+                    value={extraIncome}
+                  />
+                  <button className="primary" onClick={saveExtraIncome} type="button">
+                    Salvar renda extra
+                  </button>
+                </div>
+              </section>
+              <QuickPurchasePanel
+                onAddCardPurchase={addCardPurchase}
+                onAddExtraIncomePurchase={addExtraIncomePurchase}
+                state={state}
+                valuesHidden={valuesHidden}
+              />
+            </div>
             <section aria-labelledby="history-title" className="summary-panel">
               <h2 id="history-title">Histórico</h2>
               {state.monthHistory.length === 0 ? (

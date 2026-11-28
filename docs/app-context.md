@@ -43,11 +43,16 @@ restore.
 
 - Resumo: KPIs, income allocation, spending trend, history bars (spent versus
   received, balance at the end), projection columns, category bars and the
-  month's accounts table with a shortcut to Pagamentos.
+  month's accounts table with a shortcut to Pagamentos. `Renda extra do mês`
+  and `Nova compra` share one row: a purchase is paid with a credit card
+  (current or next invoice, split in installments into that account's monthly
+  values) or with the month's extra income (blocked above the balance).
 - Gráficos: commitment bars with the goal marker, a diverging balance chart with
   period totals, category bars, and subscription donuts (by group and by
   subscription) with monthly/yearly totals and salary share.
 - Planejar: account selector, adjustment, pasted value list, the 12 month grid
   and a `Total dos 12 meses` footer.
 - Cadastros: segmented `Categorias | Contas | Assinaturas`; subscriptions are
-  grouped by tag with a group total.
+  grouped by tag with a group total. A category can be marked
+  `Cartão de crédito`; its accounts become the cards offered in
+  `Nova compra`, with a warning when its propagation is not `Zerar`.
