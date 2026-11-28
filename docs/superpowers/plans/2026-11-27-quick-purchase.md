@@ -123,6 +123,12 @@ Layout section is binding) and, for behavior, the mobile spec
   - `applyCardPurchase(state: FinanceState, accountItemId: string, entries: PurchaseEntry[]): FinanceState`
   - `applyExtraIncomePurchase(state: FinanceState, amount: number): FinanceState`
     (unchanged when `amount <= 0` or `> currentMonthExtraBalance`)
+  - Mirror the mobile cents helper added in its final review (check
+    `../cycle12-finance-app/src/lib/purchase.ts` for its exact name): compare
+    and subtract the extra balance in cents
+    (`Math.round(amount*100) > Math.round(balance*100)`), used by both
+    `applyExtraIncomePurchase` and the panel. Test: balance `100.1 + 200.2`,
+    amount `300.3` → allowed, balance exactly 0.
 
 - [ ] **Step 1: Write failing tests** — the same cases as mobile plan Task 3:
   `splitPurchaseAmount(2340.45, 3)` → `[780.15, 780.15, 780.15]`;
