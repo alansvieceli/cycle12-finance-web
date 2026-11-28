@@ -28,10 +28,14 @@ export function formatMonthLabel(year: number, month: number) {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-/** Parses `2.340,45` as 2340.45; empty is 0, invalid or negative is null. */
-export function parseEditableAmount(value: string): number | null {
-  const normalized = value.trim().replaceAll('.', '').replace(',', '.');
-  if (!normalized) return 0;
-  const amount = Number(normalized);
-  return Number.isFinite(amount) && amount >= 0 ? amount : null;
+const MAX_MASKED_CENTS = 99_999_999_999;
+
+/**
+ * Cents mask like the mobile app: every digit enters from the right,
+ * so typing 2, 0, 0 reads 0,02 → 0,20 → 2,00. Non-digits are ignored.
+ */
+export function parseMaskedAmount(value: string): number {
+  const digits = value.replace(/\D/g, '').replace(/^0+/, '');
+  if (!digits) return 0;
+  return Math.min(Number(digits), MAX_MASKED_CENTS) / 100;
 }

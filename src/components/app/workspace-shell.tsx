@@ -3,10 +3,8 @@
 import { type CSSProperties, useState } from 'react';
 import { toggleAccountPayment, toggleAccountReview } from '@/domain/calculations';
 import {
-  formatEditableAmount,
   formatMonthLabel,
   maskCurrency,
-  parseEditableAmount,
   percentageFormatter,
 } from '@/domain/formatters';
 import { setMonthlyValueAmount } from '@/domain/monthly-values';
@@ -20,6 +18,7 @@ import { addAccount } from '@/domain/registrations';
 import { buildSummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
 import { ChartsScreen } from './charts-screen';
+import { MoneyInput } from './money-input';
 import { PaymentsScreen } from './payments-screen';
 import { PlanningScreen } from './planning-screen';
 import { QuickPurchasePanel } from './quick-purchase-panel';
@@ -50,7 +49,7 @@ export function WorkspaceShell({
   >('summary');
   const [valuesHidden, setValuesHidden] = useState(false);
   const [extraIncome, setExtraIncome] = useState(
-    formatEditableAmount(state.settings.currentMonthExtraBalance),
+    state.settings.currentMonthExtraBalance,
   );
   const summary = buildSummaryData(state);
   const categoryNames = new Map(
@@ -122,11 +121,9 @@ export function WorkspaceShell({
   }
 
   function saveExtraIncome() {
-    const amount = parseEditableAmount(extraIncome);
-    if (amount === null) return;
     void onStateChange((currentState) => ({
       ...currentState,
-      settings: { ...currentState.settings, currentMonthExtraBalance: amount },
+      settings: { ...currentState.settings, currentMonthExtraBalance: extraIncome },
     }));
   }
 
@@ -141,9 +138,7 @@ export function WorkspaceShell({
       applyExtraIncomePurchase(currentState, amount),
     );
     setExtraIncome(
-      formatEditableAmount(
-        subtractExtraBalance(state.settings.currentMonthExtraBalance, amount),
-      ),
+      subtractExtraBalance(state.settings.currentMonthExtraBalance, amount),
     );
   }
 
@@ -360,12 +355,10 @@ export function WorkspaceShell({
             <div className="summary-charts">
               <section aria-labelledby="extra-income-title" className="summary-panel">
                 <h2 id="extra-income-title">Renda extra do mês</h2>
-                <div className="toolbar">
-                  <input
-                    aria-label="Renda extra do mês"
-                    inputMode="decimal"
-                    onChange={(event) => setExtraIncome(event.target.value)}
-                    style={{ flex: '0 1 220px' }}
+                <div className="form-actions">
+                  <MoneyInput
+                    label="Renda extra do mês"
+                    onChange={setExtraIncome}
                     value={extraIncome}
                   />
                   <button className="primary" onClick={saveExtraIncome} type="button">

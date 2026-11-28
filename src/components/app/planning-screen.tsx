@@ -1,15 +1,11 @@
 import { useState } from 'react';
 import { createProjectionMonths, getMonthlyValueAmount } from '@/domain/calculations';
-import {
-  formatEditableAmount,
-  formatMonthLabel,
-  maskCurrency,
-  parseEditableAmount,
-} from '@/domain/formatters';
+import { formatMonthLabel, maskCurrency } from '@/domain/formatters';
 import { parseMonthlyValueList } from '@/domain/monthly-value-list';
 import { adjustMonthlyValue, setMonthlyValueAmount } from '@/domain/monthly-values';
 import { sortAccountItems } from '@/domain/sorting';
 import type { FinanceState } from '@/domain/types';
+import { BlurMoneyInput, MoneyInput } from './money-input';
 
 type PlanningScreenProps = {
   onStateChange: (
@@ -26,7 +22,7 @@ export function PlanningScreen({
 }: PlanningScreenProps) {
   const accounts = sortAccountItems(state.accountItems, state.categories);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? '');
-  const [adjustment, setAdjustment] = useState('');
+  const [adjustment, setAdjustment] = useState(0);
   const [installments, setInstallments] = useState('1');
   const [valueList, setValueList] = useState('');
   const [listError, setListError] = useState('');
@@ -40,9 +36,8 @@ export function PlanningScreen({
   );
   const account = accounts.find((item) => item.id === accountId);
 
-  function updateValue(month: (typeof months)[number], value: string) {
-    const amount = parseEditableAmount(value);
-    if (!account || amount === null) return;
+  function updateValue(month: (typeof months)[number], amount: number) {
+    if (!account) return;
     void onStateChange((currentState) => ({
       ...currentState,
       monthlyValues: setMonthlyValueAmount(
@@ -55,21 +50,20 @@ export function PlanningScreen({
   }
 
   function applyAdjustment(operation: 'add' | 'subtract') {
-    const amount = parseEditableAmount(adjustment);
     const count = Number(installments);
-    if (!account || amount === null || amount <= 0 || !Number.isInteger(count)) return;
+    if (!account || adjustment <= 0 || !Number.isInteger(count)) return;
     void onStateChange((current) => ({
       ...current,
       monthlyValues: adjustMonthlyValue(
         current.monthlyValues,
         account.id,
         months[0],
-        amount,
+        adjustment,
         operation,
         count,
       ),
     }));
-    setAdjustment('');
+    setAdjustment(0);
   }
 
   function importValueList() {
@@ -116,21 +110,24 @@ export function PlanningScreen({
             </select>
           </label>
           <div className="toolbar">
-            <input
-              aria-label="Valor do ajuste"
-              inputMode="decimal"
-              onChange={(event) => setAdjustment(event.target.value)}
-              placeholder="Valor do ajuste"
-              value={adjustment}
-            />
-            <input
-              aria-label="Parcelas"
-              min="1"
-              max="12"
-              onChange={(event) => setInstallments(event.target.value)}
-              type="number"
-              value={installments}
-            />
+            <label className="field">
+              Valor do ajuste
+              <MoneyInput
+                label="Valor do ajuste"
+                onChange={setAdjustment}
+                value={adjustment}
+              />
+            </label>
+            <label className="field field-narrow">
+              Parcelas
+              <input
+                min="1"
+                max="12"
+                onChange={(event) => setInstallments(event.target.value)}
+                type="number"
+                value={installments}
+              />
+            </label>
             <button
               className="primary"
               onClick={() => applyAdjustment('add')}
@@ -163,18 +160,20 @@ export function PlanningScreen({
                 accountId,
                 month,
               );
-              return (
+              const label = formatMonthLabel(month.year, month.month);
+              return valuesHidden ? (
+                <div className="field" key={month.key}>
+                  {label}
+                  <span className="masked-amount">{maskCurrency(amount, true)}</span>
+                </div>
+              ) : (
                 <label className="field" key={month.key}>
-                  {formatMonthLabel(month.year, month.month)}
-                  <input
-                    aria-label={`Valor de ${formatMonthLabel(month.year, month.month)}`}
-                    defaultValue={formatEditableAmount(amount)}
-                    inputMode="decimal"
-                    key={`${month.key}-${amount}`}
-                    onBlur={(event) => updateValue(month, event.target.value)}
-                    type="text"
+                  {label}
+                  <BlurMoneyInput
+                    label={`Valor de ${label}`}
+                    onCommit={(value) => updateValue(month, value)}
+                    value={amount}
                   />
-                  <small>{maskCurrency(amount, valuesHidden)}</small>
                 </label>
               );
             })}

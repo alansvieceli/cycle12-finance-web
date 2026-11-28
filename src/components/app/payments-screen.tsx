@@ -5,6 +5,7 @@ import { isAccountItemReviewed } from '@/domain/calculations';
 import { formatMonthLabel, maskCurrency } from '@/domain/formatters';
 import type { SummaryData } from '@/domain/summary-data';
 import type { FinanceState } from '@/domain/types';
+import { BlurMoneyInput, MoneyInput } from './money-input';
 
 type PaymentsScreenProps = {
   onAmountChange: (accountItemId: string, amount: number) => void;
@@ -35,31 +36,28 @@ export function PaymentsScreen({
   const [name, setName] = useState('');
   const [categoryId, setCategoryId] = useState(state.categories[0]?.id ?? '');
   const [dueDay, setDueDay] = useState('1');
-  const [amount, setAmount] = useState('');
+  const [amount, setAmount] = useState(0);
   const categoryNames = new Map(
     state.categories.map((category) => [category.id, category.name]),
   );
 
   async function createAccount() {
     const parsedDueDay = Number(dueDay);
-    const parsedAmount = Number(amount.replaceAll('.', '').replace(',', '.'));
     if (
       !name.trim() ||
       !categoryId ||
       !Number.isInteger(parsedDueDay) ||
       parsedDueDay < 1 ||
-      parsedDueDay > 31 ||
-      !Number.isFinite(parsedAmount) ||
-      parsedAmount < 0
+      parsedDueDay > 31
     )
       return;
     await onCreateAccount({
-      amount: parsedAmount,
+      amount,
       categoryId,
       dueDay: parsedDueDay,
       name: name.trim(),
     });
-    setAmount('');
+    setAmount(0);
     setName('');
   }
 
@@ -72,36 +70,47 @@ export function PaymentsScreen({
       <section aria-labelledby="new-payment-title" className="summary-panel">
         <h2 id="new-payment-title">Nova conta neste mês</h2>
         <div className="toolbar">
-          <input
-            aria-label="Nome da nova conta"
-            onChange={(event) => setName(event.target.value)}
-            value={name}
-          />
-          <select
-            aria-label="Categoria da nova conta"
-            onChange={(event) => setCategoryId(event.target.value)}
-            value={categoryId}
-          >
-            {state.categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          <input
-            aria-label="Vencimento da nova conta"
-            max="31"
-            min="1"
-            onChange={(event) => setDueDay(event.target.value)}
-            type="number"
-            value={dueDay}
-          />
-          <input
-            aria-label="Valor da nova conta"
-            inputMode="decimal"
-            onChange={(event) => setAmount(event.target.value)}
-            value={amount}
-          />
+          <label className="field">
+            Nome
+            <input
+              aria-label="Nome da nova conta"
+              onChange={(event) => setName(event.target.value)}
+              value={name}
+            />
+          </label>
+          <label className="field">
+            Categoria
+            <select
+              aria-label="Categoria da nova conta"
+              onChange={(event) => setCategoryId(event.target.value)}
+              value={categoryId}
+            >
+              {state.categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field field-narrow">
+            Vencimento
+            <input
+              aria-label="Vencimento da nova conta"
+              max="31"
+              min="1"
+              onChange={(event) => setDueDay(event.target.value)}
+              type="number"
+              value={dueDay}
+            />
+          </label>
+          <label className="field">
+            Valor
+            <MoneyInput
+              label="Valor da nova conta"
+              onChange={setAmount}
+              value={amount}
+            />
+          </label>
           <button className="primary" onClick={createAccount} type="button">
             Adicionar conta com valor
           </button>
@@ -143,21 +152,15 @@ export function PaymentsScreen({
                     <td>{categoryNames.get(account.categoryId) ?? 'Sem categoria'}</td>
                     <td>Dia {account.dueDay}</td>
                     <td>
-                      {valuesHidden ? null : (
-                        <input
-                          aria-label={`Valor de ${account.name}`}
-                          defaultValue={String(account.amount)}
-                          inputMode="decimal"
-                          onBlur={(event) => {
-                            const amount = Number(
-                              event.target.value.replaceAll('.', '').replace(',', '.'),
-                            );
-                            if (Number.isFinite(amount) && amount >= 0)
-                              onAmountChange(account.id, amount);
-                          }}
+                      {valuesHidden ? (
+                        maskCurrency(account.amount, true)
+                      ) : (
+                        <BlurMoneyInput
+                          label={`Valor de ${account.name}`}
+                          onCommit={(amount) => onAmountChange(account.id, amount)}
+                          value={account.amount}
                         />
                       )}
-                      <small>{maskCurrency(account.amount, valuesHidden)}</small>
                     </td>
                     <td>
                       <button

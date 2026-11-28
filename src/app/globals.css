@@ -61,6 +61,13 @@ button:disabled {
   opacity: 0.55;
 }
 
+button.primary:disabled {
+  background: var(--panel-soft);
+  border-color: var(--border);
+  color: var(--muted);
+  opacity: 1;
+}
+
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -111,6 +118,13 @@ textarea {
   padding: 9px 12px;
 }
 
+/* One control height so labelled fields line up side by side. */
+input:not([type="checkbox"], [type="file"]),
+select,
+.amount-input {
+  min-height: 38px;
+}
+
 input::placeholder,
 textarea::placeholder {
   color: #6f7e92;
@@ -147,7 +161,7 @@ input[type="color"] {
 }
 
 .toolbar {
-  align-items: center;
+  align-items: flex-end;
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
@@ -164,6 +178,15 @@ input[type="color"] {
 
 .toolbar button {
   flex: 0 0 auto;
+}
+
+.toolbar > .field,
+.toolbar > .amount-input {
+  flex: 0 1 220px;
+}
+
+.toolbar > .field-narrow {
+  flex: 0 0 100px;
 }
 
 .segmented {
@@ -191,6 +214,84 @@ input[type="color"] {
   background: var(--panel-soft);
   color: var(--accent);
   font-weight: 700;
+}
+
+/* ---------- Forms ---------- */
+
+.form-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.form-stack .segmented {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  width: 100%;
+}
+
+.form-stack .summary-note {
+  margin: 0;
+}
+
+.form-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+.amount-input {
+  align-items: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.amount-input:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.amount-input > span {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.field .amount-input input,
+.amount-input input {
+  background: transparent;
+  border: 0;
+  flex: 1;
+  font-size: 16px;
+  font-weight: 700;
+  min-height: 0;
+  padding: 0;
+  text-align: right;
+}
+
+.amount-input input:focus-visible {
+  outline: none;
+}
+
+.form-actions {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.form-error {
+  color: var(--bad);
+  font-size: 13px;
+  margin: 0;
+}
+
+.form-error:empty {
+  display: none;
 }
 
 /* ---------- Import ---------- */
@@ -548,14 +649,8 @@ th {
   font-weight: 600;
 }
 
-.accounts-panel td small {
-  color: var(--muted);
-  display: block;
-  margin-top: 4px;
-}
-
-.accounts-panel td input {
-  width: 130px;
+.accounts-panel td .amount-input {
+  width: 170px;
 }
 
 .payment-status {
@@ -855,8 +950,10 @@ th {
   width: 100%;
 }
 
-.planning-grid small {
-  color: var(--muted);
+.masked-amount {
+  color: var(--text);
+  font-weight: 700;
+  padding: 9px 0;
 }
 
 .planning-total {
@@ -936,7 +1033,7 @@ th {
 }
 
 .cols-subscriptions {
-  --cols: minmax(140px, 1fr) 130px minmax(120px, 220px) 80px;
+  --cols: minmax(140px, 1fr) 160px minmax(120px, 220px) 80px;
 }
 
 .group-header {

@@ -75,7 +75,7 @@ test('adds current-month extra income from the Summary', async ({ page }) => {
     name: 'backup-renda-extra.c12f',
   });
 
-  await page.getByRole('textbox', { name: 'Renda extra do mês' }).fill('500');
+  await page.getByRole('textbox', { name: 'Renda extra do mês' }).fill('500,00');
   await page.getByRole('button', { name: 'Salvar renda extra' }).click();
   await expect(page.getByText('R$ 4.300,00').first()).toBeVisible();
   await page.reload();
@@ -169,7 +169,7 @@ test('adjusts a current-month account value from payments', async ({ page }) => 
   });
   await page.getByRole('button', { name: 'Ver pagamentos' }).click();
   const amount = page.getByLabel('Valor de Aluguel');
-  await amount.fill('1500');
+  await amount.fill('1500,00');
   await amount.blur();
   await page.getByRole('button', { name: 'Voltar ao resumo' }).click();
   await expect(page.getByText('R$ 3.500,00').first()).toBeVisible();
@@ -187,12 +187,12 @@ test('creates an account with a current-month value from payments', async ({
   await page.getByRole('button', { name: 'Ver pagamentos' }).click();
   await page.getByLabel('Nome da nova conta').fill('Energia');
   await page.getByLabel('Vencimento da nova conta').fill('12');
-  await page.getByLabel('Valor da nova conta').fill('230');
+  await page.getByLabel('Valor da nova conta').fill('230,00');
   await page.getByRole('button', { name: 'Adicionar conta com valor' }).click();
   await expect(page.getByRole('row', { name: /Energia/ })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Ver pagamentos' }).click();
-  await expect(page.getByLabel('Valor de Energia')).toHaveValue('230');
+  await expect(page.getByLabel('Valor de Energia')).toHaveValue('230,00');
 });
 
 test('masks values for the current browser session', async ({ page }) => {
@@ -222,6 +222,9 @@ test('does not expose payment adjustment values while values are hidden', async 
 
   await expect(page.getByLabel('Valor de Aluguel')).not.toBeVisible();
   await expect(page.getByText('R$ ••••')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Planejar' }).click();
+  await expect(page.getByLabel('Valor de Out/2026')).not.toBeVisible();
 });
 
 test('opens charts from the primary navigation', async ({ page }) => {
@@ -267,7 +270,7 @@ test('applies a planning adjustment over installments', async ({ page }) => {
     name: 'backup-ajuste.c12f',
   });
   await page.getByRole('button', { name: 'Planejar' }).click();
-  await page.getByLabel('Valor do ajuste').fill('100');
+  await page.getByLabel('Valor do ajuste').fill('100,00');
   await page.getByLabel('Parcelas').fill('2');
   await page.getByRole('button', { name: 'Adicionar ajuste' }).click();
   await expect(page.getByLabel('Valor de Out/2026')).toHaveValue('1.300,00');
@@ -407,7 +410,7 @@ test('updates finance settings and reflects salary in the Summary', async ({
     name: 'backup-ajustes.c12f',
   });
   await page.getByRole('button', { name: 'Ajustes' }).click();
-  await page.getByLabel('Salário mensal').fill('6000');
+  await page.getByLabel('Salário mensal').fill('6000,00');
   await page.getByRole('button', { name: 'Salvar ajustes' }).click();
   await page.getByRole('button', { name: 'Resumo' }).click();
   await expect(page.getByText('R$ 4.800,00').first()).toBeVisible();
@@ -569,17 +572,17 @@ test('registers card and renda extra purchases', async ({ page }) => {
     name: 'backup-nova-compra.c12f',
   });
 
-  await page.getByLabel('Valor da compra').fill('100');
+  await page.getByLabel('Valor da compra').fill('100,00');
   await page.getByRole('button', { name: 'Próxima · Nov/2026' }).click();
-  await page.getByLabel('Parcelas').fill('3');
+  await page.getByLabel('Parcelas').selectOption('3');
   await expect(page.getByText(/^1x de R\$\s33,34 \+ 2x de R\$\s33,33$/)).toBeVisible();
   await page.getByRole('button', { name: 'Lançar compra' }).click();
   await expect(page.getByLabel('Valor da compra')).toHaveValue('');
 
-  await page.getByRole('textbox', { name: 'Renda extra do mês' }).fill('500');
+  await page.getByRole('textbox', { name: 'Renda extra do mês' }).fill('500,00');
   await page.getByRole('button', { name: 'Salvar renda extra' }).click();
   await page.getByRole('button', { name: 'Renda extra', exact: true }).click();
-  await page.getByLabel('Valor da compra').fill('200');
+  await page.getByLabel('Valor da compra').fill('200,00');
   await page.getByRole('button', { name: 'Lançar compra' }).click();
   await expect(page.getByRole('textbox', { name: 'Renda extra do mês' })).toHaveValue(
     '300,00',

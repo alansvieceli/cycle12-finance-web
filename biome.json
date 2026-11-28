@@ -12,7 +12,16 @@
   "linter": {
     "enabled": true,
     "domains": { "project": "recommended", "react": "recommended" },
-    "rules": { "preset": "recommended", "style": { "noDescendingSpecificity": "off" } }
+    "rules": {
+      "preset": "recommended",
+      "a11y": {
+        "noLabelWithoutControl": {
+          "level": "error",
+          "options": { "inputComponents": ["MoneyInput", "BlurMoneyInput"] }
+        }
+      },
+      "style": { "noDescendingSpecificity": "off" }
+    }
   },
   "javascript": {
     "formatter": {

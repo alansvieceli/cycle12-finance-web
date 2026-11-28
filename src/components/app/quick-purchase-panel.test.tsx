@@ -91,26 +91,32 @@ test('clamps installments when the invoice changes to next', () => {
   );
   fireEvent.change(installmentsInput(), { target: { value: '12' } });
   fireEvent.click(screen.getByRole('button', { name: 'Próxima · Dez/2026' }));
-  expect(installmentsInput()).toHaveValue(11);
+  expect(installmentsInput()).toHaveValue('11');
 });
 
 test('blocks a renda extra purchase above the balance', () => {
   const { onAddExtraIncomePurchase } = renderPanel();
   fireEvent.click(screen.getByRole('button', { name: 'Renda extra' }));
-  fireEvent.change(amountInput(), { target: { value: '600' } });
+  fireEvent.change(amountInput(), { target: { value: '600,00' } });
 
   expect(screen.getByText('Valor maior que a renda extra do mês.')).toBeInTheDocument();
   expect(confirmButton()).toBeDisabled();
 
-  fireEvent.change(amountInput(), { target: { value: '500' } });
+  fireEvent.change(amountInput(), { target: { value: '500,00' } });
   fireEvent.click(confirmButton());
   expect(onAddExtraIncomePurchase).toHaveBeenCalledWith(500);
 });
 
-test('rejects an unparsable amount', () => {
+test('types the amount as a cents mask like the mobile app', () => {
   renderPanel();
+  fireEvent.change(amountInput(), { target: { value: '2' } });
+  expect(amountInput()).toHaveValue('0,02');
+  fireEvent.change(amountInput(), { target: { value: '0,020' } });
+  expect(amountInput()).toHaveValue('0,20');
+  fireEvent.change(amountInput(), { target: { value: '0,200' } });
+  expect(amountInput()).toHaveValue('2,00');
   fireEvent.change(amountInput(), { target: { value: 'abc' } });
-  expect(screen.getByText('Informe um valor válido.')).toBeInTheDocument();
+  expect(amountInput()).toHaveValue('');
   expect(confirmButton()).toBeDisabled();
 });
 
@@ -131,7 +137,7 @@ test('disables the card option without card categories', () => {
 
 test('masks the preview when values are hidden', () => {
   renderPanel(baseState, true);
-  fireEvent.change(amountInput(), { target: { value: '100' } });
+  fireEvent.change(amountInput(), { target: { value: '100,00' } });
   expect(screen.queryByText(/x de/)).not.toBeInTheDocument();
   fireEvent.change(installmentsInput(), { target: { value: '2' } });
   expect(screen.getByText('2x de R$ ••••')).toBeInTheDocument();
@@ -139,11 +145,11 @@ test('masks the preview when values are hidden', () => {
 
 test('clears the amount after a purchase', () => {
   renderPanel();
-  fireEvent.change(amountInput(), { target: { value: '100' } });
+  fireEvent.change(amountInput(), { target: { value: '100,00' } });
   fireEvent.change(installmentsInput(), { target: { value: '4' } });
   fireEvent.click(confirmButton());
   expect(amountInput()).toHaveValue('');
-  expect(installmentsInput()).toHaveValue(1);
+  expect(installmentsInput()).toHaveValue('1');
   expect(confirmButton()).toBeDisabled();
 });
 
@@ -179,7 +185,7 @@ test('falls back to Próxima when the current invoice becomes paid', () => {
     'aria-pressed',
     'true',
   );
-  fireEvent.change(amountInput(), { target: { value: '300' } });
+  fireEvent.change(amountInput(), { target: { value: '300,00' } });
   fireEvent.change(installmentsInput(), { target: { value: '3' } });
   fireEvent.click(confirmButton());
   expect(onAddCardPurchase).toHaveBeenCalledWith('nubank', [
@@ -193,8 +199,8 @@ test('clamps 12x to 11x when the current invoice becomes paid', () => {
   const { onAddCardPurchase, update } = mountPanel(baseState);
   fireEvent.change(installmentsInput(), { target: { value: '12' } });
   update(paidNubank);
-  expect(installmentsInput()).toHaveValue(11);
-  fireEvent.change(amountInput(), { target: { value: '110' } });
+  expect(installmentsInput()).toHaveValue('11');
+  fireEvent.change(amountInput(), { target: { value: '110,00' } });
   fireEvent.click(confirmButton());
   expect(onAddCardPurchase.mock.calls[0][1]).toHaveLength(11);
 });
@@ -206,7 +212,7 @@ test('falls back to Renda extra when card categories disappear', () => {
     'aria-pressed',
     'true',
   );
-  fireEvent.change(amountInput(), { target: { value: '100' } });
+  fireEvent.change(amountInput(), { target: { value: '100,00' } });
   fireEvent.click(confirmButton());
   expect(onAddCardPurchase).not.toHaveBeenCalled();
   expect(onAddExtraIncomePurchase).toHaveBeenCalledWith(100);
@@ -230,8 +236,8 @@ test('falls back to Próxima and clamps when switching to a card with a paid cur
     'aria-pressed',
     'true',
   );
-  expect(installmentsInput()).toHaveValue(11);
-  fireEvent.change(amountInput(), { target: { value: '110' } });
+  expect(installmentsInput()).toHaveValue('11');
+  fireEvent.change(amountInput(), { target: { value: '110,00' } });
   fireEvent.click(confirmButton());
   expect(onAddCardPurchase.mock.calls[0][0]).toBe('inter');
   expect(onAddCardPurchase.mock.calls[0][1]).toHaveLength(11);

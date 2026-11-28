@@ -18,6 +18,7 @@ import {
 import { sortAccountItems, sortCategories } from '@/domain/sorting';
 import { groupSubscriptionsByTag } from '@/domain/subscriptions';
 import type { FinanceState } from '@/domain/types';
+import { BlurMoneyInput, MoneyInput } from './money-input';
 
 type RegistrationsScreenProps = {
   onStateChange: (
@@ -43,7 +44,7 @@ export function RegistrationsScreen({
   );
   const [accountDueDay, setAccountDueDay] = useState('1');
   const [subscriptionName, setSubscriptionName] = useState('');
-  const [subscriptionAmount, setSubscriptionAmount] = useState('');
+  const [subscriptionAmount, setSubscriptionAmount] = useState(0);
   const [subscriptionTag, setSubscriptionTag] = useState('');
   const [section, setSection] = useState<'categories' | 'accounts' | 'subscriptions'>(
     'categories',
@@ -83,17 +84,16 @@ export function RegistrationsScreen({
 
   function createSubscription() {
     const name = subscriptionName.trim();
-    const amount = Number(subscriptionAmount.replace(',', '.'));
-    if (!name || !Number.isFinite(amount) || amount <= 0) return;
+    if (!name || subscriptionAmount <= 0) return;
     void onStateChange((current) =>
       addSubscription(current, {
-        amount,
+        amount: subscriptionAmount,
         id: crypto.randomUUID(),
         name,
         tag: subscriptionTag.trim() || undefined,
       }),
     );
-    setSubscriptionAmount('');
+    setSubscriptionAmount(0);
     setSubscriptionName('');
     setSubscriptionTag('');
   }
@@ -317,31 +317,39 @@ export function RegistrationsScreen({
         <section className="summary-panel registration-section">
           <h2>Contas</h2>
           <div className="toolbar">
-            <input
-              aria-label="Nome da conta"
-              placeholder="Nome da conta"
-              onChange={(event) => setAccountName(event.target.value)}
-              value={accountName}
-            />
-            <select
-              aria-label="Categoria da conta"
-              onChange={(event) => setAccountCategoryId(event.target.value)}
-              value={accountCategoryId}
-            >
-              {state.categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-            <input
-              aria-label="Dia de vencimento"
-              max="31"
-              min="1"
-              onChange={(event) => setAccountDueDay(event.target.value)}
-              type="number"
-              value={accountDueDay}
-            />
+            <label className="field">
+              Nome
+              <input
+                aria-label="Nome da conta"
+                onChange={(event) => setAccountName(event.target.value)}
+                value={accountName}
+              />
+            </label>
+            <label className="field">
+              Categoria
+              <select
+                aria-label="Categoria da conta"
+                onChange={(event) => setAccountCategoryId(event.target.value)}
+                value={accountCategoryId}
+              >
+                {state.categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field field-narrow">
+              Vencimento
+              <input
+                aria-label="Dia de vencimento"
+                max="31"
+                min="1"
+                onChange={(event) => setAccountDueDay(event.target.value)}
+                type="number"
+                value={accountDueDay}
+              />
+            </label>
             <button className="primary" onClick={createAccount} type="button">
               Adicionar conta
             </button>
@@ -428,25 +436,31 @@ export function RegistrationsScreen({
         <section className="summary-panel registration-section">
           <h2>Assinaturas</h2>
           <div className="toolbar">
-            <input
-              aria-label="Nome da assinatura"
-              placeholder="Nome da assinatura"
-              onChange={(event) => setSubscriptionName(event.target.value)}
-              value={subscriptionName}
-            />
-            <input
-              aria-label="Valor da assinatura"
-              placeholder="Valor mensal"
-              inputMode="decimal"
-              onChange={(event) => setSubscriptionAmount(event.target.value)}
-              value={subscriptionAmount}
-            />
-            <input
-              aria-label="Grupo da assinatura"
-              placeholder="Grupo (opcional)"
-              onChange={(event) => setSubscriptionTag(event.target.value)}
-              value={subscriptionTag}
-            />
+            <label className="field">
+              Nome
+              <input
+                aria-label="Nome da assinatura"
+                onChange={(event) => setSubscriptionName(event.target.value)}
+                value={subscriptionName}
+              />
+            </label>
+            <label className="field">
+              Valor
+              <MoneyInput
+                label="Valor da assinatura"
+                onChange={setSubscriptionAmount}
+                value={subscriptionAmount}
+              />
+            </label>
+            <label className="field">
+              Grupo
+              <input
+                aria-label="Grupo da assinatura"
+                placeholder="Opcional"
+                onChange={(event) => setSubscriptionTag(event.target.value)}
+                value={subscriptionTag}
+              />
+            </label>
             <button className="primary" onClick={createSubscription} type="button">
               Adicionar assinatura
             </button>
@@ -492,25 +506,22 @@ export function RegistrationsScreen({
                           });
                       }}
                     />
-                    <input
-                      aria-label={`Valor da assinatura ${subscription.name}`}
-                      defaultValue={subscription.amount}
-                      inputMode="decimal"
-                      onBlur={(event) => {
-                        const amount = Number(event.target.value.replace(',', '.'));
-                        if (Number.isFinite(amount) && amount >= 0)
-                          void onStateChange((current) => {
-                            const currentSubscription = current.subscriptions.find(
-                              (item) => item.id === subscription.id,
-                            );
-                            return currentSubscription
-                              ? updateSubscription(current, subscription.id, {
-                                  ...currentSubscription,
-                                  amount,
-                                })
-                              : current;
-                          });
-                      }}
+                    <BlurMoneyInput
+                      label={`Valor da assinatura ${subscription.name}`}
+                      onCommit={(amount) =>
+                        void onStateChange((current) => {
+                          const currentSubscription = current.subscriptions.find(
+                            (item) => item.id === subscription.id,
+                          );
+                          return currentSubscription
+                            ? updateSubscription(current, subscription.id, {
+                                ...currentSubscription,
+                                amount,
+                              })
+                            : current;
+                        })
+                      }
+                      value={subscription.amount}
                     />
                     <input
                       aria-label={`Grupo da assinatura ${subscription.name}`}

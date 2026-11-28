@@ -4,7 +4,7 @@ import {
   formatEditableAmount,
   formatMonthLabel,
   maskCurrency,
-  parseEditableAmount,
+  parseMaskedAmount,
   percentageFormatter,
 } from './formatters';
 
@@ -17,9 +17,12 @@ test('formats Brazilian money input and abbreviated month labels', () => {
   expect(percentageFormatter.format(0.1)).toContain('10,0');
 });
 
-test('parses Brazilian money input', () => {
-  expect(parseEditableAmount(' 2.340,45 ')).toBe(2340.45);
-  expect(parseEditableAmount('')).toBe(0);
-  expect(parseEditableAmount('abc')).toBeNull();
-  expect(parseEditableAmount('-1')).toBeNull();
+test('parses a cents mask like the mobile app', () => {
+  expect(parseMaskedAmount('2')).toBe(0.02);
+  expect(parseMaskedAmount('0,020')).toBe(0.2);
+  expect(parseMaskedAmount('0,200')).toBe(2);
+  expect(parseMaskedAmount('2.340,45')).toBe(2340.45);
+  expect(parseMaskedAmount('0,0')).toBe(0);
+  expect(parseMaskedAmount('abc')).toBe(0);
+  expect(parseMaskedAmount('9'.repeat(20))).toBe(999_999_999.99);
 });

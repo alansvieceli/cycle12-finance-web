@@ -17,7 +17,7 @@ test('keeps web edits through an exported and re-imported mobile-compatible back
   await page.getByRole('button', { name: 'Ver pagamentos' }).click();
   await page.getByLabel('Nome da nova conta').fill('Energia');
   await page.getByLabel('Vencimento da nova conta').fill('12');
-  await page.getByLabel('Valor da nova conta').fill('230');
+  await page.getByLabel('Valor da nova conta').fill('230,00');
   await page.getByRole('button', { name: 'Adicionar conta com valor' }).click();
 
   const download = page.waitForEvent('download');
@@ -35,7 +35,7 @@ test('keeps web edits through an exported and re-imported mobile-compatible back
     name: backup.suggestedFilename(),
   });
   await page.getByRole('button', { name: 'Substituir dados atuais' }).click();
-  await expect(page.getByLabel('Valor de Energia')).toHaveValue('230');
+  await expect(page.getByLabel('Valor de Energia')).toHaveValue('230,00');
   await page.getByRole('button', { name: 'Cadastros' }).click();
   await expect(page.getByLabel('Cor da categoria Moradia')).toHaveValue('#112233');
 });

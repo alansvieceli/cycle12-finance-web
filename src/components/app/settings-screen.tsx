@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { FinanceSettings, FinanceState } from '@/domain/types';
 import { advanceWindow, getNextWindowStart } from '@/domain/window-advance';
+import { MoneyInput } from './money-input';
 
 type SettingsScreenProps = {
   onStateChange: (
@@ -22,9 +23,15 @@ const fields: {
   label: string;
   max?: number;
   min?: number;
+  money?: boolean;
 }[] = [
-  { key: 'monthlySalary', label: 'Salário mensal', min: 0 },
-  { key: 'currentMonthExtraBalance', label: 'Extra do mês atual', min: 0 },
+  { key: 'monthlySalary', label: 'Salário mensal', min: 0, money: true },
+  {
+    key: 'currentMonthExtraBalance',
+    label: 'Renda extra do mês',
+    min: 0,
+    money: true,
+  },
   { key: 'summaryVisibleMonthCount', label: 'Meses visíveis', max: 12, min: 1 },
   {
     key: 'commitmentWarningThreshold',
@@ -49,6 +56,10 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
       fields.map((field) => [field.key, String(state.settings[field.key])]),
     ),
   );
+
+  function setValue(key: EditableSetting, value: string) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
 
   function save() {
     const settings = { ...state.settings };
@@ -78,22 +89,28 @@ export function SettingsScreen({ onReset, onStateChange, state }: SettingsScreen
         <p>Preferências financeiras</p>
       </div>
       <section className="summary-panel settings-panel">
-        {fields.map((field) => (
-          <label className="field" key={field.key}>
-            {field.label}
-            <input
-              aria-label={field.label}
-              inputMode="decimal"
-              onChange={(event) =>
-                setValues((current) => ({
-                  ...current,
-                  [field.key]: event.target.value,
-                }))
-              }
-              value={values[field.key]}
-            />
-          </label>
-        ))}
+        {fields.map((field) =>
+          field.money ? (
+            <label className="field" key={field.key}>
+              {field.label}
+              <MoneyInput
+                label={field.label}
+                onChange={(amount) => setValue(field.key, String(amount))}
+                value={Number(values[field.key])}
+              />
+            </label>
+          ) : (
+            <label className="field" key={field.key}>
+              {field.label}
+              <input
+                aria-label={field.label}
+                inputMode="decimal"
+                onChange={(event) => setValue(field.key, event.target.value)}
+                value={values[field.key]}
+              />
+            </label>
+          ),
+        )}
         <div className="settings-actions">
           <button className="primary" onClick={save} type="button">
             Salvar ajustes

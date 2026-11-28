@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { formatMonthLabel, parseEditableAmount } from '@/domain/formatters';
+import { formatMonthLabel } from '@/domain/formatters';
 import {
   buildCardPurchaseEntries,
   exceedsExtraBalance,
@@ -13,6 +13,7 @@ import {
 } from '@/domain/purchase';
 import { sortAccountItems } from '@/domain/sorting';
 import type { FinanceState } from '@/domain/types';
+import { MoneyInput } from './money-input';
 
 type QuickPurchasePanelProps = {
   onAddCardPurchase: (accountItemId: string, entries: PurchaseEntry[]) => void;
@@ -37,7 +38,7 @@ export function QuickPurchasePanel({
   );
   const firstCardId = cards[0]?.id ?? '';
 
-  const [amountText, setAmountText] = useState('');
+  const [amount, setAmount] = useState(0);
   const [method, setMethod] = useState<PaymentMethod>(
     cards.length > 0 ? 'card' : 'extra',
   );
@@ -56,8 +57,6 @@ export function QuickPurchasePanel({
       ? 'next'
       : invoice;
 
-  const parsedAmount = parseEditableAmount(amountText);
-  const amount = parsedAmount ?? 0;
   const maxInstallments = getMaxPurchaseInstallments(effectiveInvoice);
   const installmentsValue =
     Number(installmentsText) > maxInstallments
@@ -73,12 +72,7 @@ export function QuickPurchasePanel({
     exceedsExtraBalance(amount, settings.currentMonthExtraBalance);
   const canConfirm =
     amount > 0 && !exceedsExtra && (effectiveMethod === 'extra' || validInstallments);
-  const error =
-    parsedAmount === null
-      ? 'Informe um valor válido.'
-      : exceedsExtra
-        ? 'Valor maior que a renda extra do mês.'
-        : '';
+  const error = exceedsExtra ? 'Valor maior que a renda extra do mês.' : '';
 
   function selectInvoice(next: PurchaseInvoice) {
     setInvoice(next);
@@ -103,7 +97,7 @@ export function QuickPurchasePanel({
     } else {
       onAddExtraIncomePurchase(amount);
     }
-    setAmountText('');
+    setAmount(0);
     setInstallmentsText('1');
   }
 
@@ -124,83 +118,91 @@ export function QuickPurchasePanel({
   return (
     <section aria-labelledby="quick-purchase-title" className="summary-panel">
       <h2 id="quick-purchase-title">Nova compra</h2>
-      <label className="field">
-        Valor da compra
-        <input
-          inputMode="decimal"
-          onChange={(event) => setAmountText(event.target.value)}
-          value={amountText}
-        />
-      </label>
-      <div className="field">
-        Pagar com
-        <fieldset aria-label="Pagar com" className="segmented">
-          <button
-            aria-pressed={effectiveMethod === 'card'}
-            disabled={cards.length === 0}
-            onClick={() => setMethod('card')}
-            type="button"
-          >
-            Cartão de crédito
-          </button>
-          <button
-            aria-pressed={effectiveMethod === 'extra'}
-            onClick={() => setMethod('extra')}
-            type="button"
-          >
-            Renda extra
-          </button>
-        </fieldset>
-      </div>
-      {cards.length === 0 ? (
-        <p className="summary-note">
-          Marque uma categoria como cartão de crédito para lançar compras no cartão.
-        </p>
-      ) : null}
-      {effectiveMethod === 'card' ? (
-        <>
-          <label className="field">
-            Cartão
-            <select
-              onChange={(event) => selectCard(event.target.value)}
-              value={effectiveCardId}
+      <div className="form-stack">
+        <div className="field">
+          Valor da compra
+          <MoneyInput label="Valor da compra" onChange={setAmount} value={amount} />
+        </div>
+        <div className="field">
+          Pagar com
+          <fieldset aria-label="Pagar com" className="segmented">
+            <button
+              aria-pressed={effectiveMethod === 'card'}
+              disabled={cards.length === 0}
+              onClick={() => setMethod('card')}
+              type="button"
             >
-              {cards.map((card) => (
-                <option key={card.id} value={card.id}>
-                  {card.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="field">
-            Fatura
-            <fieldset aria-label="Fatura" className="segmented">
-              {invoiceChoices.map((choice) => (
-                <button
-                  aria-pressed={effectiveInvoice === choice.id}
-                  key={choice.id}
-                  onClick={() => selectInvoice(choice.id)}
-                  type="button"
-                >
-                  {choice.label}
-                </button>
-              ))}
-            </fieldset>
-          </div>
-        </>
-      ) : null}
-      <div className="toolbar">
+              Cartão de crédito
+            </button>
+            <button
+              aria-pressed={effectiveMethod === 'extra'}
+              onClick={() => setMethod('extra')}
+              type="button"
+            >
+              Renda extra
+            </button>
+          </fieldset>
+        </div>
+        {cards.length === 0 ? (
+          <p className="summary-note">
+            Marque uma categoria como cartão de crédito para lançar compras no cartão.
+          </p>
+        ) : null}
         {effectiveMethod === 'card' ? (
           <>
-            <input
-              aria-label="Parcelas"
-              max={maxInstallments}
-              min="1"
-              onChange={(event) => setInstallmentsText(event.target.value)}
-              type="number"
-              value={installmentsValue}
-            />
-            {validInstallments && installments > 1 && amount > 0 ? (
+            <div className="form-row">
+              <label className="field">
+                Cartão
+                <select
+                  onChange={(event) => selectCard(event.target.value)}
+                  value={effectiveCardId}
+                >
+                  {cards.map((card) => (
+                    <option key={card.id} value={card.id}>
+                      {card.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                Parcelas
+                <select
+                  onChange={(event) => setInstallmentsText(event.target.value)}
+                  value={installmentsValue}
+                >
+                  {Array.from({ length: maxInstallments }, (_, index) =>
+                    String(index + 1),
+                  ).map((count) => (
+                    <option key={count} value={count}>
+                      {count}x
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="field">
+              Fatura
+              <fieldset aria-label="Fatura" className="segmented">
+                {invoiceChoices.map((choice) => (
+                  <button
+                    aria-pressed={effectiveInvoice === choice.id}
+                    key={choice.id}
+                    onClick={() => selectInvoice(choice.id)}
+                    type="button"
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </fieldset>
+            </div>
+          </>
+        ) : null}
+        <div className="form-actions">
+          <div>
+            {effectiveMethod === 'card' &&
+            validInstallments &&
+            installments > 1 &&
+            amount > 0 ? (
               <span className="summary-note">
                 {formatInstallmentPreview(
                   splitPurchaseAmount(amount, installments),
@@ -208,18 +210,20 @@ export function QuickPurchasePanel({
                 )}
               </span>
             ) : null}
-          </>
-        ) : null}
-        <button
-          className="primary"
-          disabled={!canConfirm}
-          onClick={confirm}
-          type="button"
-        >
-          Lançar compra
-        </button>
+            <p aria-live="polite" className="form-error">
+              {error}
+            </p>
+          </div>
+          <button
+            className="primary"
+            disabled={!canConfirm}
+            onClick={confirm}
+            type="button"
+          >
+            Lançar compra
+          </button>
+        </div>
       </div>
-      <p aria-live="polite">{error}</p>
     </section>
   );
 }
